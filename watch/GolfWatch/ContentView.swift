@@ -28,6 +28,7 @@ struct DistanceView: View {
     @ObservedObject var store: RoundStore
     @ObservedObject var gps: LocationManager
     @State private var crown = 0.0
+    @State private var crownReady = false
 
     var body: some View {
         if let h = store.hole {
@@ -55,8 +56,10 @@ struct DistanceView: View {
             .padding(.horizontal, 4)
             .focusable()
             .digitalCrownRotation($crown, from: 0, through: Double(max(0, (store.course?.holes.count ?? 1) - 1)), by: 1, sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
-            .onChange(of: crown) { _, v in store.holeIndex = Int(v.rounded()) }
-            .onChange(of: store.holeIndex) { _, i in crown = Double(i) }
+            .onAppear { crown = Double(store.holeIndex) }
+            .onChange(of: crown) { _, v in let i = Int(v.rounded()); if i != store.holeIndex && crownReady { store.holeIndex = i } }
+            .onChange(of: store.holeIndex) { _, i in if Int(crown.rounded()) != i { crownReady = false; crown = Double(i); DispatchQueue.main.async { crownReady = true } } }
+            .task { crown = Double(store.holeIndex); try? await Task.sleep(nanoseconds: 300_000_000); crownReady = true }
         } else {
             Text("No hole data")
         }

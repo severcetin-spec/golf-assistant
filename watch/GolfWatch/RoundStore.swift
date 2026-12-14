@@ -33,6 +33,7 @@ final class RoundStore: ObservableObject {
             if let near = CourseData.all.min(by: { $0.location.distance(from: loc) < $1.location.distance(from: loc) }),
                near.location.distance(from: loc) < 2500 {
                 if course?.name != near.name { choose(near) }
+                // the course list may still be open: pick the hole after the course view is shown
                 if let i = near.holes.indices.min(by: { distToHole(near.holes[$0], loc) < distToHole(near.holes[$1], loc) }),
                    distToHole(near.holes[i], loc) < 80 { holeIndex = i }
             }

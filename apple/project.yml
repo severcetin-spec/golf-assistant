@@ -7,12 +7,12 @@ options:
 settings:
   base:
     # Change to your own reverse-domain prefix if this one is taken in App Store Connect.
-    APP_ID_PREFIX: com.golfassistant.prototype
+    APP_ID_PREFIX: com.maxmarine.golfassistant
     MARKETING_VERSION: "0.1"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
     CODE_SIGN_STYLE: Automatic
-    # DEVELOPMENT_TEAM: put your 10-character team ID here (or choose it in Xcode)
+    DEVELOPMENT_TEAM: D555D43GRB
 targets:
   GolfPhone:
     type: application

@@ -1,0 +1,2 @@
+{ "name": "Golf assistant", "short_name": "Golf", "start_url": "./index.html", "display": "standalone",
+  "background_color": "#0f1a14", "theme_color": "#0f1a14", "description": "Distances, club advice, 3D holes, scores and progress for your golf rounds." }

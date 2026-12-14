@@ -1142,8 +1142,12 @@ function progressFallback(rs, sg, goal) {
   return `${rs.length} rounds saved. Your last ${l.length} average ${t >= 0 ? '+' : ''}${t.toFixed(1)} per 18 holes, ${(a.putts / Math.max(1, a.n)).toFixed(1)} putts per hole, greens in regulation ${Math.round(100 * a.gir / Math.max(1, a.n))}%.` +
     (worst ? `\nBiggest gap to handicap ${goal}: ${worst[0]} (about ${Math.abs(worst[1]).toFixed(1)} strokes per round). Make that the focus of your practice.` : '');
 }
-function exportArchive() { const blob = new Blob([JSON.stringify({ app: 'golf-assistant', rounds: store.get('rounds', []), fixes, carry: store.get('carry', null) }, null, 1)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `golf-rounds-${new Date().toISOString().slice(0, 10)}.json`; a.click(); }
+async function exportArchive() { const data = JSON.stringify({ app: 'golf-assistant', rounds: store.get('rounds', []), fixes, carry: store.get('carry', null) }, null, 1);
+  const filename = `golf-rounds-${new Date().toISOString().slice(0, 10)}.json`;
+  const dl = window.claude && window.claude.use ? await Promise.race([window.claude.use('downloads').catch(() => null), new Promise(r => setTimeout(() => r(null), 3000))]) : null;
+  if (dl) { try { await dl.save({ filename, data }); } catch (e) { $('coachOut').textContent = 'The file was not saved.'; } return; }
+  const blob = new Blob([data], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); }
 function importArchive(file) { const fr = new FileReader(); fr.onload = () => { try { const j = JSON.parse(fr.result); const have = store.get('rounds', []), ids = new Set(have.map(r => r.id));
   (j.rounds || []).forEach(r => { if (!ids.has(r.id)) have.push(r); }); store.set('rounds', have.sort((a, b) => a.id - b.id)); MEAS = null; renderHistory(); $('coachOut').textContent = `Imported ${(j.rounds || []).length} rounds.`; } catch (e) { $('coachOut').textContent = 'That file could not be read.'; } }; fr.readAsText(file); }
 // ---- offline: cache the app, the 3D library and the aerial photos (when opened from a web address, not inside Claude)

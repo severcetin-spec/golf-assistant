@@ -27,8 +27,30 @@ def env_xy(course_dir, P):
     return out
 
 
+SCORECARDS = json.load(open(os.path.join(HERE, "data", "scorecards_golfpass.json"))) \
+    if os.path.exists(os.path.join(HERE, "data", "scorecards_golfpass.json")) else {}
+
+
+def fill_scorecard(c):
+    """Fill pars, stroke indexes and tee ratings the map data lacks (never overrides it)."""
+    sc = SCORECARDS.get(c["name"])
+    if not sc:
+        return
+    for h in c["holes"]:
+        i = h["number"] - 1
+        if sc.get("par") and i < len(sc["par"]) and not h.get("par"):
+            h["par"] = sc["par"][i]
+        if sc.get("si") and i < len(sc["si"]) and not h.get("stroke_index"):
+            h["stroke_index"] = sc["si"][i]
+    if not c.get("tee_sets") and sc.get("tees"):
+        par = sum(h.get("par") or 0 for h in c["holes"])
+        c["tee_sets"] = [{"name": n, "course_rating": cr, "slope": sl, "par": par} for n, cr, sl in sc["tees"]]
+        c["note"] = (c.get("note") or "") + " Pars, stroke indexes and tee slopes from the GolfPass scorecard; check them against the club's card."
+
+
 def pack(course_dir):
     c = json.load(open(os.path.join(course_dir, "course.json")))
+    fill_scorecard(c)
     P = og.Proj(*c["center"])
     hazards = [f for f in c["features"] if f["type"] in
                ("bunker", "water_hazard", "lateral_water_hazard", "water")]

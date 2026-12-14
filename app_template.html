@@ -168,6 +168,14 @@
     <button id="offBtn" style="margin-top:6px">Save this course for offline use</button>
     <div class="note" id="offNote"></div>
   </details>
+  <details style="margin-top:8px" id="scEdit"><summary>Edit scorecard (par, stroke index, tee ratings)</summary>
+    <div class="note">Copy these from the club's printed scorecard. Course rating and slope per tee are needed for handicap strokes, Stableford and the handicap differential. Saved on this phone and included in the archive export.</div>
+    <table id="teeEdit" style="margin-top:6px"></table>
+    <button id="addTee" style="margin-top:4px">Add a tee</button>
+    <table id="holeEdit" style="margin-top:8px"></table>
+    <div class="row" style="margin-top:6px"><button id="saveSc" class="primary">Save scorecard</button><button id="resetSc">Back to map data</button></div>
+    <div class="note" id="scNote"></div>
+  </details>
 </div>
 
 <script>
@@ -243,10 +251,26 @@ function courseHoles() {
   });
 }
 
+function applyScorecard(c) {   // the player's own scorecard entries override the map data
+  if (!c._orig) c._orig = { tee_sets: JSON.parse(JSON.stringify(c.tee_sets)), holes: c.holes.map(h => ({ par: h.par, si: h.si })) };
+  const o = store.get('sc:' + c.name, null);
+  c.tee_sets = o && o.tees && o.tees.length ? o.tees : JSON.parse(JSON.stringify(c._orig.tee_sets));
+  c.holes.forEach((h, k) => { const e = o && o.holes && o.holes[h.n]; h.par = e && e.par ? e.par : c._orig.holes[k].par; h.si = e && e.si ? e.si : c._orig.holes[k].si; });
+}
+function renderScEdit() {
+  const teeRow = (t, k) => `<tr><td><input data-t="${k}" data-f="name" value="${esc(t.name || '')}" placeholder="Tee colour" style="width:90px"></td>
+    <td><input data-t="${k}" data-f="course_rating" type="number" step="0.1" value="${t.course_rating ?? ''}" placeholder="Rating" style="width:72px"></td>
+    <td><input data-t="${k}" data-f="slope" type="number" value="${t.slope ?? ''}" placeholder="Slope" style="width:64px"></td>
+    <td><input data-t="${k}" data-f="par" type="number" value="${t.par ?? ''}" placeholder="Par" style="width:56px"></td></tr>`;
+  $('teeEdit').innerHTML = '<tr class="note"><td>Tee</td><td>Rating</td><td>Slope</td><td>Par</td></tr>' + (C.tee_sets.length ? C.tee_sets : [{}]).map(teeRow).join('');
+  $('holeEdit').innerHTML = '<tr class="note"><td>Hole</td><td>Par</td><td>Stroke index</td></tr>' + C.holes.map(h => `<tr><td>${h.n}</td>
+    <td><input data-h="${h.n}" data-f="par" type="number" min="3" max="6" value="${h.par || ''}" style="width:56px"></td>
+    <td><input data-h="${h.n}" data-f="si" type="number" min="1" max="18" value="${h.si || ''}" style="width:56px"></td></tr>`).join('');
+}
 function loadCourse(i) {
-  C = COURSES[i]; P = proj(C.center);
+  C = COURSES[i]; P = proj(C.center); applyScorecard(C); renderScEdit();
   $('tee').innerHTML = (C.tee_sets.length ? C.tee_sets : [{ name: 'Default' }])
-    .map((t, k) => `<option value="${k}">${t.name}${t.slope ? ` (CR ${t.course_rating} / slope ${t.slope})` : ''}</option>`).join('');
+    .map((t, k) => `<option value="${k}">${esc(t.name)}${t.slope ? ` (${t.course_rating != null ? `CR ${t.course_rating} / ` : ''}slope ${t.slope})` : ''}</option>`).join('');
   $('roundopts').innerHTML = C.round_options.map(o => `<button data-o="${o}">${o}</button>`).join('');
   $('roundopts').querySelectorAll('button').forEach(b => b.onclick = () => setRound(b.dataset.o));
   $('dataNote').innerHTML = `${C.name}: ${C.holes.length} holes, ${C.holes.filter(h => h.green).length} with green positions from OpenStreetMap. ` +
@@ -267,7 +291,7 @@ function teeSet() { return C.tee_sets[+$('tee').value] || null; }
 function courseHandicap() {
   const ts = teeSet(), hi = +$('hi').value;
   if (!ts || !ts.slope) return null;
-  let ch = hi * ts.slope / 113 + (ts.course_rating - ts.par);
+  let ch = hi * ts.slope / 113 + ((ts.course_rating ?? ts.par) - ts.par);   // no rating known: rating taken as par
   if (round !== '18 holes') ch = ch / 2;     // simple 9-hole approximation
   return Math.round(ch);
 }
@@ -283,8 +307,8 @@ function strokesOn(h) {
 function updateHcp() {
   const ch = courseHandicap(), par = holes.reduce((s, h) => s + (h.par || 0), 0);
   $('hcp').innerHTML = ch == null
-    ? `Par ${par}. Handicap strokes need the course rating and slope, which this course's data doesn't have yet.`
-    : `Par ${par}. Your playing handicap for ${round.toLowerCase()} from these tees: <b>${ch}</b>, so your personal target is <b>${par + ch}</b>.`;
+    ? `Par ${par}. Handicap strokes need the tee's slope (and course rating). Add them from the club's scorecard under "Edit scorecard" below.`
+    : `${teeSet().course_rating == null ? 'Course rating not known, so this is approximate. ' : ''}Par ${par}. Your playing handicap for ${round.toLowerCase()} from these tees: <b>${ch}</b>, so your personal target is <b>${par + ch}</b>.`;
 }
 
 // ---------- aerial photos (IGN Géoplateforme orthophotos, France, open licence)
@@ -552,6 +576,18 @@ $('unassign').onclick = () => { const h = holes[idx]; if (fixes[C.name]) delete 
 $('course').onchange = () => loadCourse(+$('course').value);
 $('tee').onchange = () => { updateHcp(); show(); };
 $('hi').onchange = () => { store.set('hi', +$('hi').value); renderClubs(); updateHcp(); show(); };
+$('addTee').onclick = () => { $('teeEdit').insertAdjacentHTML('beforeend', `<tr><td><input data-t="${$('teeEdit').querySelectorAll('tr').length - 1}" data-f="name" placeholder="Tee colour" style="width:90px"></td><td><input data-t="${$('teeEdit').querySelectorAll('tr').length - 1}" data-f="course_rating" type="number" step="0.1" placeholder="Rating" style="width:72px"></td><td><input data-t="${$('teeEdit').querySelectorAll('tr').length - 1}" data-f="slope" type="number" placeholder="Slope" style="width:64px"></td><td><input data-t="${$('teeEdit').querySelectorAll('tr').length - 1}" data-f="par" type="number" placeholder="Par" style="width:56px"></td></tr>`); };
+$('saveSc').onclick = () => {
+  const tees = {}, hs = {};
+  $('teeEdit').querySelectorAll('input').forEach(i => { const t = tees[i.dataset.t] = tees[i.dataset.t] || {}; t[i.dataset.f] = i.dataset.f === 'name' ? i.value.trim() : (i.value === '' ? null : +i.value); });
+  $('holeEdit').querySelectorAll('input').forEach(i => { if (i.value !== '') (hs[i.dataset.h] = hs[i.dataset.h] || {})[i.dataset.f] = +i.value; });
+  const teeList = Object.values(tees).filter(t => t.name);
+  const totalPar = C.holes.reduce((s, h) => s + ((hs[h.n] && hs[h.n].par) || h.par || 0), 0);
+  teeList.forEach(t => { if (!t.par) t.par = totalPar; });
+  store.set('sc:' + C.name, { tees: teeList, holes: hs }); const i = COURSES.indexOf(C); loadCourse(i);
+  $('scNote').textContent = `Saved: ${teeList.length} tee${teeList.length === 1 ? '' : 's'}, ${Object.keys(hs).length} holes.`;
+};
+$('resetSc').onclick = () => { store.set('sc:' + C.name, null); loadCourse(COURSES.indexOf(C)); $('scNote').textContent = 'Back to the map data.'; };
 $('export').onclick = async () => {
   try { await navigator.clipboard.writeText(JSON.stringify(fixes)); $('export').textContent = 'Copied'; }
   catch (e) { $('export').textContent = 'Copy not allowed here'; }
@@ -1142,14 +1178,16 @@ function progressFallback(rs, sg, goal) {
   return `${rs.length} rounds saved. Your last ${l.length} average ${t >= 0 ? '+' : ''}${t.toFixed(1)} per 18 holes, ${(a.putts / Math.max(1, a.n)).toFixed(1)} putts per hole, greens in regulation ${Math.round(100 * a.gir / Math.max(1, a.n))}%.` +
     (worst ? `\nBiggest gap to handicap ${goal}: ${worst[0]} (about ${Math.abs(worst[1]).toFixed(1)} strokes per round). Make that the focus of your practice.` : '');
 }
-async function exportArchive() { const data = JSON.stringify({ app: 'golf-assistant', rounds: store.get('rounds', []), fixes, carry: store.get('carry', null) }, null, 1);
+async function exportArchive() { const data = JSON.stringify({ app: 'golf-assistant', rounds: store.get('rounds', []), fixes, carry: store.get('carry', null),
+    scorecards: Object.fromEntries(COURSES.map(c => [c.name, store.get('sc:' + c.name, null)]).filter(x => x[1])) }, null, 1);
   const filename = `golf-rounds-${new Date().toISOString().slice(0, 10)}.json`;
   const dl = window.claude && window.claude.use ? await Promise.race([window.claude.use('downloads').catch(() => null), new Promise(r => setTimeout(() => r(null), 3000))]) : null;
   if (dl) { try { await dl.save({ filename, data }); } catch (e) { $('coachOut').textContent = 'The file was not saved.'; } return; }
   const blob = new Blob([data], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); }
 function importArchive(file) { const fr = new FileReader(); fr.onload = () => { try { const j = JSON.parse(fr.result); const have = store.get('rounds', []), ids = new Set(have.map(r => r.id));
-  (j.rounds || []).forEach(r => { if (!ids.has(r.id)) have.push(r); }); store.set('rounds', have.sort((a, b) => a.id - b.id)); MEAS = null; renderHistory(); $('coachOut').textContent = `Imported ${(j.rounds || []).length} rounds.`; } catch (e) { $('coachOut').textContent = 'That file could not be read.'; } }; fr.readAsText(file); }
+  (j.rounds || []).forEach(r => { if (!ids.has(r.id)) have.push(r); });
+  Object.entries(j.scorecards || {}).forEach(([n, v]) => store.set('sc:' + n, v)); store.set('rounds', have.sort((a, b) => a.id - b.id)); MEAS = null; renderHistory(); $('coachOut').textContent = `Imported ${(j.rounds || []).length} rounds.`; } catch (e) { $('coachOut').textContent = 'That file could not be read.'; } }; fr.readAsText(file); }
 // ---- offline: cache the app, the 3D library and the aerial photos (when opened from a web address, not inside Claude)
 function swOK() { return 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude/.test(location.hostname); }
 if (swOK()) navigator.serviceWorker.register('sw.js').catch(() => {});

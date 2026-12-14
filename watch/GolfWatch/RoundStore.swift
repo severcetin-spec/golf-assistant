@@ -35,7 +35,7 @@ final class RoundStore: ObservableObject {
                 if course?.name != near.name { choose(near) }
                 // the course list may still be open: pick the hole after the course view is shown
                 if let i = near.holes.indices.min(by: { distToHole(near.holes[$0], loc) < distToHole(near.holes[$1], loc) }),
-                   distToHole(near.holes[i], loc) < 80 { holeIndex = i }
+                   distToHole(near.holes[i], loc) < 120 { holeIndex = i }
             }
         } else if let c = course, holeIndex + 1 < c.holes.count,
                   Hole.loc(c.holes[holeIndex + 1].tee).distance(from: loc) < 25 {
@@ -46,10 +46,16 @@ final class RoundStore: ObservableObject {
     private func distToHole(_ h: Hole, _ l: CLLocation) -> Double {
         min(Hole.loc(h.tee).distance(from: l), Hole.loc(h.c).distance(from: l), midDistance(h, l))
     }
+    /// Closest distance to the hole's line of play (follows doglegs), sampled every few metres.
     private func midDistance(_ h: Hole, _ l: CLLocation) -> Double {
-        let a = h.tee, b = h.c
-        return (0...10).map { k -> Double in let t = Double(k) / 10
-            return CLLocation(latitude: a[0] + (b[0] - a[0]) * t, longitude: a[1] + (b[1] - a[1]) * t).distance(from: l) }.min() ?? .infinity
+        let pts = (h.l?.count ?? 0) > 1 ? h.l! : [h.tee, h.c]
+        var best = Double.infinity
+        for i in 0..<(pts.count - 1) {
+            let a = pts[i], b = pts[i + 1]
+            for k in 0...20 { let t = Double(k) / 20
+                best = min(best, CLLocation(latitude: a[0] + (b[0] - a[0]) * t, longitude: a[1] + (b[1] - a[1]) * t).distance(from: l)) }
+        }
+        return best
     }
 
     // MARK: scoring

@@ -26,6 +26,7 @@ struct Hole: Codable, Identifiable, Hashable {
     let c: [Double]
     let b: [Double]
     let hz: [Hazard]
+    let l: [[Double]]?   // line of play, tee to green
     static func loc(_ p: [Double]) -> CLLocation { CLLocation(latitude: p[0], longitude: p[1]) }
 }
 

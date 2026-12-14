@@ -16,7 +16,7 @@ def course(d):
         g = h["green"]
         holes.append({"n": h["n"], "par": h.get("par") or 4, "si": h.get("si"),
                       "tee": h["tees"][0]["pos"] if h.get("tees") else h["line"][0],
-                      "f": g["f"], "c": g["c"], "b": g["b"],
+                      "f": g["f"], "c": g["c"], "b": g["b"], "l": h.get("line") or [],
                       "hz": [{"t": z["type"], "p": [round(sum(p[0] for p in z["pts"]) / len(z["pts"]), 6),
                                                     round(sum(p[1] for p in z["pts"]) / len(z["pts"]), 6)]} for z in h.get("hz", [])][:6]})
     return {"name": c["name"], "center": c["center"], "holes": holes,

@@ -1,0 +1,203 @@
+{
+ "course": "Golf Country Club de Saint-Donat (18 holes)",
+ "source": "https://www.golfpass.com/courses/24487-saint-donat-golf-club-18-holes-course/scorecard-and-layout (yards converted to metres; check against the club's own card)",
+ "holes": [
+  {
+   "number": 1,
+   "par": 4,
+   "stroke_index": 12
+  },
+  {
+   "number": 2,
+   "par": 4,
+   "stroke_index": 15
+  },
+  {
+   "number": 3,
+   "par": 3,
+   "stroke_index": 1
+  },
+  {
+   "number": 4,
+   "par": 4,
+   "stroke_index": 8
+  },
+  {
+   "number": 5,
+   "par": 5,
+   "stroke_index": 4
+  },
+  {
+   "number": 6,
+   "par": 4,
+   "stroke_index": 14
+  },
+  {
+   "number": 7,
+   "par": 3,
+   "stroke_index": 17
+  },
+  {
+   "number": 8,
+   "par": 4,
+   "stroke_index": 6
+  },
+  {
+   "number": 9,
+   "par": 4,
+   "stroke_index": 10
+  },
+  {
+   "number": 10,
+   "par": 3,
+   "stroke_index": 9
+  },
+  {
+   "number": 11,
+   "par": 5,
+   "stroke_index": 11
+  },
+  {
+   "number": 12,
+   "par": 3,
+   "stroke_index": 16
+  },
+  {
+   "number": 13,
+   "par": 5,
+   "stroke_index": 18
+  },
+  {
+   "number": 14,
+   "par": 4,
+   "stroke_index": 13
+  },
+  {
+   "number": 15,
+   "par": 5,
+   "stroke_index": 3
+  },
+  {
+   "number": 16,
+   "par": 3,
+   "stroke_index": 7
+  },
+  {
+   "number": 17,
+   "par": 4,
+   "stroke_index": 5
+  },
+  {
+   "number": 18,
+   "par": 4,
+   "stroke_index": 2
+  }
+ ],
+ "tee_sets": [
+  {
+   "name": "White",
+   "course_rating": 71.2,
+   "slope": 130,
+   "par": 71,
+   "lengths_m": [
+    314,
+    309,
+    177,
+    351,
+    495,
+    326,
+    162,
+    360,
+    293,
+    157,
+    461,
+    168,
+    404,
+    320,
+    485,
+    158,
+    388,
+    388
+   ]
+  },
+  {
+   "name": "Yellow",
+   "course_rating": 68.7,
+   "slope": 124,
+   "par": 71,
+   "lengths_m": [
+    304,
+    270,
+    151,
+    332,
+    453,
+    299,
+    142,
+    350,
+    278,
+    138,
+    425,
+    140,
+    372,
+    305,
+    458,
+    148,
+    345,
+    365
+   ]
+  },
+  {
+   "name": "Blue",
+   "course_rating": 71.7,
+   "slope": 126,
+   "par": 71,
+   "lengths_m": [
+    286,
+    254,
+    126,
+    297,
+    428,
+    271,
+    125,
+    304,
+    238,
+    125,
+    401,
+    110,
+    345,
+    285,
+    432,
+    132,
+    308,
+    334
+   ]
+  },
+  {
+   "name": "Red",
+   "course_rating": 68.1,
+   "slope": 121,
+   "par": 71,
+   "lengths_m": [
+    241,
+    237,
+    106,
+    257,
+    403,
+    235,
+    100,
+    295,
+    233,
+    107,
+    379,
+    90,
+    316,
+    280,
+    389,
+    90,
+    281,
+    303
+   ]
+  }
+ ],
+ "note": "The greens are in the map data, but not which hole each belongs to: set each one up once by tapping it. Scorecard from GolfPass, please check it against the club's card."
+}

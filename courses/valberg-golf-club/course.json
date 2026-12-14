@@ -1,0 +1,552 @@
+{
+ "schema": "golf-course/0.1",
+ "name": "Valberg golf Club",
+ "osm": {
+  "type": "way",
+  "id": 265845228
+ },
+ "center": [
+  44.1037489,
+  6.9355735
+ ],
+ "website": "https://www.valberggolfclub.com/",
+ "holes_count": 9,
+ "par_total": null,
+ "loops": [
+  {
+   "name": "9 holes",
+   "holes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  }
+ ],
+ "round_options": [
+  "9 holes"
+ ],
+ "tee_sets": [],
+ "note": "",
+ "holes": [
+  {
+   "number": 1,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     44.1054166,
+     6.9404814
+    ],
+    [
+     44.1054609,
+     6.9371152
+    ],
+    [
+     44.1058692,
+     6.9360235
+    ]
+   ],
+   "green": {
+    "front": [
+     44.1058692,
+     6.9360235
+    ],
+    "center": [
+     44.1058692,
+     6.9360235
+    ],
+    "back": [
+     44.1058692,
+     6.9360235
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      44.1054166,
+      6.9404814
+     ],
+     "length_m": 367
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393393692
+   }
+  },
+  {
+   "number": 2,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     44.1062332,
+     6.936788
+    ],
+    [
+     44.1064297,
+     6.9353369
+    ]
+   ],
+   "green": {
+    "front": [
+     44.1064297,
+     6.9353369
+    ],
+    "center": [
+     44.1064297,
+     6.9353369
+    ],
+    "back": [
+     44.1064297,
+     6.9353369
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      44.1062332,
+      6.936788
+     ],
+     "length_m": 118
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393393691
+   }
+  },
+  {
+   "number": 3,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     44.1061408,
+     6.9321182
+    ],
+    [
+     44.1048946,
+     6.9329765
+    ],
+    [
+     44.1045056,
+     6.9333413
+    ]
+   ],
+   "green": {
+    "front": [
+     44.1045056,
+     6.9333413
+    ],
+    "center": [
+     44.1045056,
+     6.9333413
+    ],
+    "back": [
+     44.1045056,
+     6.9333413
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      44.1061408,
+      6.9321182
+     ],
+     "length_m": 207
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393393688
+   }
+  },
+  {
+   "number": 4,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     44.1037264,
+     6.9330153
+    ],
+    [
+     44.1032556,
+     6.9313672
+    ]
+   ],
+   "green": {
+    "front": [
+     44.1032556,
+     6.9313672
+    ],
+    "center": [
+     44.1032556,
+     6.9313672
+    ],
+    "back": [
+     44.1032556,
+     6.9313672
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      44.1037264,
+      6.9330153
+     ],
+     "length_m": 142
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393393687
+   }
+  },
+  {
+   "number": 5,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     44.1028896,
+     6.9316301
+    ],
+    [
+     44.101029,
+     6.9311795
+    ],
+    [
+     44.1002046,
+     6.9309273
+    ]
+   ],
+   "green": {
+    "front": [
+     44.1002046,
+     6.9309273
+    ],
+    "center": [
+     44.1002046,
+     6.9309273
+    ],
+    "back": [
+     44.1002046,
+     6.9309273
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      44.1028896,
+      6.9316301
+     ],
+     "length_m": 304
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393393686
+   }
+  },
+  {
+   "number": 6,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     44.0999436,
+     6.9309555
+    ],
+    [
+     44.1012563,
+     6.9328612
+    ],
+    [
+     44.1019748,
+     6.9339368
+    ]
+   ],
+   "green": {
+    "front": [
+     44.1019748,
+     6.9339368
+    ],
+    "center": [
+     44.1019748,
+     6.9339368
+    ],
+    "back": [
+     44.1019748,
+     6.9339368
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      44.0999436,
+      6.9309555
+     ],
+     "length_m": 328
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393393685
+   }
+  },
+  {
+   "number": 7,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     44.1022059,
+     6.9328719
+    ],
+    [
+     44.1021202,
+     6.9320847
+    ]
+   ],
+   "green": {
+    "front": [
+     44.1021202,
+     6.9320847
+    ],
+    "center": [
+     44.1021202,
+     6.9320847
+    ],
+    "back": [
+     44.1021202,
+     6.9320847
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      44.1022059,
+      6.9328719
+     ],
+     "length_m": 64
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393393684
+   }
+  },
+  {
+   "number": 8,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     44.1036909,
+     6.9340011
+    ],
+    [
+     44.1055726,
+     6.9335639
+    ],
+    [
+     44.1063642,
+     6.934087
+    ]
+   ],
+   "green": {
+    "front": [
+     44.1063642,
+     6.934087
+    ],
+    "center": [
+     44.1063642,
+     6.934087
+    ],
+    "back": [
+     44.1063642,
+     6.934087
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      44.1036909,
+      6.9340011
+     ],
+     "length_m": 310
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393393689
+   }
+  },
+  {
+   "number": 9,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     44.1071808,
+     6.9341902
+    ],
+    [
+     44.1067898,
+     6.9373915
+    ],
+    [
+     44.1064085,
+     6.9389713
+    ],
+    [
+     44.1060888,
+     6.9395077
+    ]
+   ],
+   "green": {
+    "front": [
+     44.1060888,
+     6.9395077
+    ],
+    "center": [
+     44.1060888,
+     6.9395077
+    ],
+    "back": [
+     44.1060888,
+     6.9395077
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      44.1071808,
+      6.9341902
+     ],
+     "length_m": 448
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393393690
+   }
+  }
+ ],
+ "unassigned_greens": [],
+ "features": [
+  {
+   "type": "driving_range",
+   "pts": [
+    [
+     44.103259,
+     6.939119
+    ],
+    [
+     44.103425,
+     6.939266
+    ],
+    [
+     44.103801,
+     6.939368
+    ],
+    [
+     44.104047,
+     6.939336
+    ],
+    [
+     44.104124,
+     6.939095
+    ],
+    [
+     44.104294,
+     6.938483
+    ],
+    [
+     44.104533,
+     6.936536
+    ],
+    [
+     44.10434,
+     6.936289
+    ],
+    [
+     44.10382,
+     6.936209
+    ],
+    [
+     44.103604,
+     6.936428
+    ],
+    [
+     44.103346,
+     6.937807
+    ],
+    [
+     44.103259,
+     6.939119
+    ]
+   ]
+  }
+ ],
+ "quality": {
+  "holes_with_par": 0,
+  "holes_with_stroke_index": 0,
+  "holes_with_green": 9,
+  "duplicate_hole_numbers": []
+ },
+ "license": "Data (c) OpenStreetMap contributors, ODbL 1.0"
+}

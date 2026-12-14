@@ -1,0 +1,274 @@
+[
+ {
+  "slug": "le-provencal-golf",
+  "name": "Le Proven\u00e7al Golf",
+  "holes": 9,
+  "holes_mapped": 9,
+  "greens": 13,
+  "par": 9
+ },
+ {
+  "slug": "golf-de-beauvallon",
+  "name": "Golf de Beauvallon",
+  "holes": 18,
+  "holes_mapped": 12,
+  "greens": 16,
+  "par": 0
+ },
+ {
+  "slug": "old-course-cannes-golf-links",
+  "name": "Old Course Cannes Golf Links",
+  "holes": 18,
+  "holes_mapped": 8,
+  "greens": 20,
+  "par": 8
+ },
+ {
+  "slug": "golf-de-la-vanade",
+  "name": "Golf de la Vanade",
+  "holes": 9,
+  "holes_mapped": 1,
+  "greens": 4,
+  "par": 1
+ },
+ {
+  "slug": "golf-de-la-grande-bastide",
+  "name": "Golf de la Grande Bastide",
+  "holes": 9,
+  "holes_mapped": 0,
+  "greens": 17,
+  "par": 0
+ },
+ {
+  "slug": "royal-mougins-golf",
+  "name": "Royal Mougins Golf",
+  "holes": 0,
+  "holes_mapped": 0,
+  "greens": 2,
+  "par": 0
+ },
+ {
+  "slug": "golf-esterel-latitude",
+  "name": "Golf \u00c9sterel Latitude",
+  "holes": 9,
+  "holes_mapped": 6,
+  "greens": 16,
+  "par": 6
+ },
+ {
+  "slug": "golf-roches-d-azur",
+  "name": "Golf Roches d'Azur",
+  "holes": 9,
+  "holes_mapped": 2,
+  "greens": 7,
+  "par": 0
+ },
+ {
+  "slug": "golf-de-valescure",
+  "name": "Golf de Valescure",
+  "holes": 18,
+  "holes_mapped": 16,
+  "greens": 19,
+  "par": 16
+ },
+ {
+  "slug": "golf-de-valcros",
+  "name": "Golf de Valcros",
+  "holes": 18,
+  "holes_mapped": 14,
+  "greens": 19,
+  "par": 14
+ },
+ {
+  "slug": "golf-dopio-valbonne",
+  "name": "Golf d\u2019Opio Valbonne",
+  "holes": 18,
+  "holes_mapped": 12,
+  "greens": 13,
+  "par": 12
+ },
+ {
+  "slug": "golf-de-valgarde",
+  "name": "Golf de Valgarde",
+  "holes": 18,
+  "holes_mapped": 12,
+  "greens": 22,
+  "par": 12
+ },
+ {
+  "slug": "golf-fregate-provence",
+  "name": "Golf Fr\u00e9gate Provence",
+  "holes": 18,
+  "holes_mapped": 18,
+  "greens": 19,
+  "par": 18
+ },
+ {
+  "slug": "golf-de-biot",
+  "name": "Golf de Biot",
+  "holes": 9,
+  "holes_mapped": 3,
+  "greens": 2,
+  "par": 3
+ },
+ {
+  "slug": "golf-de-la-sainte-baume",
+  "name": "Golf de la Sainte-Baume",
+  "holes": 18,
+  "holes_mapped": 17,
+  "greens": 18,
+  "par": 17
+ },
+ {
+  "slug": "auron-mountain-golf",
+  "name": "Auron Mountain Golf",
+  "holes": 9,
+  "holes_mapped": 0,
+  "greens": 9,
+  "par": 0
+ },
+ {
+  "slug": "golf-country-club-cannes-mougins",
+  "name": "Golf Country Club Cannes-Mougins",
+  "holes": 0,
+  "holes_mapped": 0,
+  "greens": 3,
+  "par": 0
+ },
+ {
+  "slug": "victoria-golf-club",
+  "name": "Victoria Golf Club",
+  "holes": 9,
+  "holes_mapped": 0,
+  "greens": 10,
+  "par": 0
+ },
+ {
+  "slug": "saint-endreol",
+  "name": "Saint-Endr\u00e9ol",
+  "holes": 18,
+  "holes_mapped": 17,
+  "greens": 20,
+  "par": 17
+ },
+ {
+  "slug": "golf-de-barbaroux",
+  "name": "Golf de Barbaroux",
+  "holes": 18,
+  "holes_mapped": 18,
+  "greens": 19,
+  "par": 18
+ },
+ {
+  "slug": "valberg-golf-club",
+  "name": "Valberg golf Club",
+  "holes": 9,
+  "holes_mapped": 9,
+  "greens": 0,
+  "par": 0
+ },
+ {
+  "slug": "vidauban-golf-club",
+  "name": "Vidauban Golf Club",
+  "holes": 18,
+  "holes_mapped": 18,
+  "greens": 20,
+  "par": 18
+ },
+ {
+  "slug": "golf-de-roquebrune",
+  "name": "Golf de Roquebrune",
+  "holes": 18,
+  "holes_mapped": 18,
+  "greens": 0,
+  "par": 0
+ },
+ {
+  "slug": "golf-de-sainte-maxime",
+  "name": "Golf de Sainte-Maxime",
+  "holes": 18,
+  "holes_mapped": 18,
+  "greens": 19,
+  "par": 18
+ },
+ {
+  "slug": "monte-carlo-golf-club",
+  "name": "Monte-Carlo Golf Club",
+  "holes": 0,
+  "holes_mapped": 0,
+  "greens": 1,
+  "par": 0
+ },
+ {
+  "slug": "golf-grasse-country-club-claux-amic",
+  "name": "Golf Grasse Country Club \u2013 Claux Amic",
+  "holes": 18,
+  "holes_mapped": 8,
+  "greens": 8,
+  "par": 8
+ },
+ {
+  "slug": "golf-de-gassin",
+  "name": "Golf de Gassin",
+  "holes": 18,
+  "holes_mapped": 18,
+  "greens": 25,
+  "par": 18
+ },
+ {
+  "slug": "domaine-de-taulane",
+  "name": "Domaine de Taulane",
+  "holes": 0,
+  "holes_mapped": 0,
+  "greens": 0,
+  "par": 0
+ },
+ {
+  "slug": "terre-blanche-chateau",
+  "name": "Terre Blanche \u2013 Chateau",
+  "holes": 18,
+  "holes_mapped": 18,
+  "greens": 37,
+  "par": 18
+ },
+ {
+  "slug": "terre-blanche-riou",
+  "name": "Terre Blanche \u2013 Riou",
+  "holes": 18,
+  "holes_mapped": 17,
+  "greens": 37,
+  "par": 17
+ },
+ {
+  "slug": "golf-country-club-de-nice",
+  "name": "Golf Country Club de Nice",
+  "holes": 0,
+  "holes_mapped": 0,
+  "greens": 0,
+  "par": 0
+ },
+ {
+  "slug": "golf-club-de-menton",
+  "name": "Golf Club de Menton",
+  "holes": 0,
+  "holes_mapped": 0,
+  "greens": 0,
+  "par": 0
+ },
+ {
+  "slug": "golf-de-la-tour-d-opio",
+  "name": "Golf de la Tour d'Opio",
+  "holes": 0,
+  "holes_mapped": 0,
+  "greens": 1,
+  "par": 0
+ },
+ {
+  "slug": "riviera-golf-club",
+  "name": "Riviera Golf Club",
+  "holes": 18,
+  "holes_mapped": 17,
+  "greens": 22,
+  "par": 17
+ }
+]

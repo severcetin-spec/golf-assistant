@@ -1,0 +1,29 @@
+{
+ "schema": "golf-course/0.1",
+ "name": "Golf Country Club de Nice",
+ "osm": {
+  "type": "way",
+  "id": 419703884
+ },
+ "center": [
+  43.7381711,
+  7.186042
+ ],
+ "website": null,
+ "holes_count": 0,
+ "par_total": null,
+ "loops": [],
+ "round_options": [],
+ "tee_sets": [],
+ "note": "",
+ "holes": [],
+ "unassigned_greens": [],
+ "features": [],
+ "quality": {
+  "holes_with_par": 0,
+  "holes_with_stroke_index": 0,
+  "holes_with_green": 0,
+  "duplicate_hole_numbers": []
+ },
+ "license": "Data (c) OpenStreetMap contributors, ODbL 1.0"
+}

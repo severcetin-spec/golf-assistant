@@ -1,0 +1,1031 @@
+{
+ "schema": "golf-course/0.1",
+ "name": "Golf de Roquebrune",
+ "osm": {
+  "type": "way",
+  "id": 289024542
+ },
+ "center": [
+  43.419147,
+  6.6727342
+ ],
+ "website": "https://www.golfderoquebrune.com",
+ "holes_count": 18,
+ "par_total": null,
+ "loops": [
+  {
+   "name": "Front 9",
+   "holes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "name": "Back 9",
+   "holes": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ]
+  }
+ ],
+ "round_options": [
+  "18 holes",
+  "Front 9",
+  "Back 9"
+ ],
+ "tee_sets": [],
+ "note": "",
+ "holes": [
+  {
+   "number": 1,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4184197,
+     6.6743137
+    ],
+    [
+     43.419725,
+     6.6724294
+    ],
+    [
+     43.4202724,
+     6.6712868
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4202724,
+     6.6712868
+    ],
+    "center": [
+     43.4202724,
+     6.6712868
+    ],
+    "back": [
+     43.4202724,
+     6.6712868
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4184197,
+      6.6743137
+     ],
+     "length_m": 321
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989636
+   }
+  },
+  {
+   "number": 2,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4200503,
+     6.6709127
+    ],
+    [
+     43.4181742,
+     6.6719735
+    ],
+    [
+     43.4170793,
+     6.6723356
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4170793,
+     6.6723356
+    ],
+    "center": [
+     43.4170793,
+     6.6723356
+    ],
+    "back": [
+     43.4170793,
+     6.6723356
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4200503,
+      6.6709127
+     ],
+     "length_m": 351
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989635
+   }
+  },
+  {
+   "number": 3,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4171105,
+     6.6716838
+    ],
+    [
+     43.4167851,
+     6.6696024
+    ],
+    [
+     43.4172761,
+     6.6676068
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4172761,
+     6.6676068
+    ],
+    "center": [
+     43.4172761,
+     6.6676068
+    ],
+    "back": [
+     43.4172761,
+     6.6676068
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4171105,
+      6.6716838
+     ],
+     "length_m": 342
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989634
+   }
+  },
+  {
+   "number": 4,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4176131,
+     6.667234
+    ],
+    [
+     43.415922,
+     6.6661316
+    ]
+   ],
+   "green": {
+    "front": [
+     43.415922,
+     6.6661316
+    ],
+    "center": [
+     43.415922,
+     6.6661316
+    ],
+    "back": [
+     43.415922,
+     6.6661316
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4176131,
+      6.667234
+     ],
+     "length_m": 208
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989633
+   }
+  },
+  {
+   "number": 5,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4166663,
+     6.6660887
+    ],
+    [
+     43.4184099,
+     6.66655
+    ],
+    [
+     43.4200737,
+     6.6662979
+    ],
+    [
+     43.4205296,
+     6.6662496
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4205296,
+     6.6662496
+    ],
+    "center": [
+     43.4205296,
+     6.6662496
+    ],
+    "back": [
+     43.4205296,
+     6.6662496
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4166663,
+      6.6660887
+     ],
+     "length_m": 434
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989632
+   }
+  },
+  {
+   "number": 6,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4203815,
+     6.6670972
+    ],
+    [
+     43.4182229,
+     6.6673654
+    ],
+    [
+     43.4175371,
+     6.6682184
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4175371,
+     6.6682184
+    ],
+    "center": [
+     43.4175371,
+     6.6682184
+    ],
+    "back": [
+     43.4175371,
+     6.6682184
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4203815,
+      6.6670972
+     ],
+     "length_m": 344
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989631
+   }
+  },
+  {
+   "number": 7,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4172488,
+     6.6688313
+    ],
+    [
+     43.4190918,
+     6.667816
+    ],
+    [
+     43.4207828,
+     6.6678375
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4207828,
+     6.6678375
+    ],
+    "center": [
+     43.4207828,
+     6.6678375
+    ],
+    "back": [
+     43.4207828,
+     6.6678375
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4172488,
+      6.6688313
+     ],
+     "length_m": 409
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989630
+   }
+  },
+  {
+   "number": 8,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4208803,
+     6.6683793
+    ],
+    [
+     43.4212017,
+     6.6698706
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4212017,
+     6.6698706
+    ],
+    "center": [
+     43.4212017,
+     6.6698706
+    ],
+    "back": [
+     43.4212017,
+     6.6698706
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4208803,
+      6.6683793
+     ],
+     "length_m": 126
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989629
+   }
+  },
+  {
+   "number": 9,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4210614,
+     6.6704071
+    ],
+    [
+     43.4203932,
+     6.6728157
+    ],
+    [
+     43.4191425,
+     6.6741836
+    ],
+    [
+     43.4186554,
+     6.6748005
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4186554,
+     6.6748005
+    ],
+    "center": [
+     43.4186554,
+     6.6748005
+    ],
+    "back": [
+     43.4186554,
+     6.6748005
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4210614,
+      6.6704071
+     ],
+     "length_m": 459
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989628
+   }
+  },
+  {
+   "number": 10,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4186963,
+     6.6753235
+    ],
+    [
+     43.4203776,
+     6.6737169
+    ],
+    [
+     43.4211101,
+     6.6724884
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4211101,
+     6.6724884
+    ],
+    "center": [
+     43.4211101,
+     6.6724884
+    ],
+    "back": [
+     43.4211101,
+     6.6724884
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4186963,
+      6.6753235
+     ],
+     "length_m": 356
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989627
+   }
+  },
+  {
+   "number": 11,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4210751,
+     6.6731912
+    ],
+    [
+     43.4199218,
+     6.6755247
+    ],
+    [
+     43.4194581,
+     6.677708
+    ],
+    [
+     43.4191269,
+     6.6786307
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4191269,
+     6.6786307
+    ],
+    "center": [
+     43.4191269,
+     6.6786307
+    ],
+    "back": [
+     43.4191269,
+     6.6786307
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4210751,
+      6.6731912
+     ],
+     "length_m": 495
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989626
+   }
+  },
+  {
+   "number": 12,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4180183,
+     6.6783088
+    ],
+    [
+     43.4179755,
+     6.6808945
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4179755,
+     6.6808945
+    ],
+    "center": [
+     43.4179755,
+     6.6808945
+    ],
+    "back": [
+     43.4179755,
+     6.6808945
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4180183,
+      6.6783088
+     ],
+     "length_m": 209
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989625
+   }
+  },
+  {
+   "number": 13,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4183554,
+     6.6807282
+    ],
+    [
+     43.4202802,
+     6.6807067
+    ],
+    [
+     43.4213011,
+     6.6800308
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4213011,
+     6.6800308
+    ],
+    "center": [
+     43.4213011,
+     6.6800308
+    ],
+    "back": [
+     43.4213011,
+     6.6800308
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4183554,
+      6.6807282
+     ],
+     "length_m": 340
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989624
+   }
+  },
+  {
+   "number": 14,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4214861,
+     6.6795292
+    ],
+    [
+     43.420664,
+     6.6773593
+    ],
+    [
+     43.4210186,
+     6.6753745
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4210186,
+     6.6753745
+    ],
+    "center": [
+     43.4210186,
+     6.6753745
+    ],
+    "back": [
+     43.4210186,
+     6.6753745
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4214861,
+      6.6795292
+     ],
+     "length_m": 363
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989621
+   }
+  },
+  {
+   "number": 15,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4208842,
+     6.674543
+    ],
+    [
+     43.4214998,
+     6.6732421
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4214998,
+     6.6732421
+    ],
+    "center": [
+     43.4214998,
+     6.6732421
+    ],
+    "back": [
+     43.4214998,
+     6.6732421
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4208842,
+      6.674543
+     ],
+     "length_m": 125
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989620
+   }
+  },
+  {
+   "number": 16,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4208783,
+     6.6740897
+    ],
+    [
+     43.4203153,
+     6.6766164
+    ],
+    [
+     43.4202023,
+     6.678679
+    ],
+    [
+     43.4201809,
+     6.6794702
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4201809,
+     6.6794702
+    ],
+    "center": [
+     43.4201809,
+     6.6794702
+    ],
+    "back": [
+     43.4201809,
+     6.6794702
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4208783,
+      6.6740897
+     ],
+     "length_m": 444
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989622
+   }
+  },
+  {
+   "number": 17,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4202549,
+     6.6800255
+    ],
+    [
+     43.4185853,
+     6.6798323
+    ],
+    [
+     43.4183749,
+     6.6788748
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4183749,
+     6.6788748
+    ],
+    "center": [
+     43.4183749,
+     6.6788748
+    ],
+    "back": [
+     43.4183749,
+     6.6788748
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4202549,
+      6.6800255
+     ],
+     "length_m": 267
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989623
+   }
+  },
+  {
+   "number": 18,
+   "par": null,
+   "stroke_index": null,
+   "length_m_osm": null,
+   "line_of_play": [
+    [
+     43.4189983,
+     6.6773191
+    ],
+    [
+     43.4193042,
+     6.6755006
+    ]
+   ],
+   "green": {
+    "front": [
+     43.4193042,
+     6.6755006
+    ],
+    "center": [
+     43.4193042,
+     6.6755006
+    ],
+    "back": [
+     43.4193042,
+     6.6755006
+    ],
+    "depth_m": 0.0,
+    "outline": null
+   },
+   "pin": null,
+   "tees": [
+    {
+     "name": null,
+     "position": [
+      43.4189983,
+      6.6773191
+     ],
+     "length_m": 151
+    }
+   ],
+   "hazards": [],
+   "source": {
+    "osm_way": 1393989619
+   }
+  }
+ ],
+ "unassigned_greens": [],
+ "features": [
+  {
+   "type": "driving_range",
+   "pts": [
+    [
+     43.418022,
+     6.674296
+    ],
+    [
+     43.418037,
+     6.674318
+    ],
+    [
+     43.418086,
+     6.674048
+    ],
+    [
+     43.418098,
+     6.673809
+    ],
+    [
+     43.417991,
+     6.672939
+    ],
+    [
+     43.417038,
+     6.673178
+    ],
+    [
+     43.416678,
+     6.673199
+    ],
+    [
+     43.416351,
+     6.673153
+    ],
+    [
+     43.416286,
+     6.673524
+    ],
+    [
+     43.416317,
+     6.673951
+    ],
+    [
+     43.416472,
+     6.674212
+    ],
+    [
+     43.418022,
+     6.674296
+    ]
+   ]
+  }
+ ],
+ "quality": {
+  "holes_with_par": 0,
+  "holes_with_stroke_index": 0,
+  "holes_with_green": 18,
+  "duplicate_hole_numbers": []
+ },
+ "license": "Data (c) OpenStreetMap contributors, ODbL 1.0"
+}

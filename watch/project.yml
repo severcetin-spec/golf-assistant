@@ -1,0 +1,27 @@
+name: GolfWatch
+options:
+  bundleIdPrefix: com.golfassistant
+  deploymentTarget:
+    watchOS: "10.0"
+targets:
+  GolfWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - GolfWatch
+    resources:
+      - GolfWatch/courses.json
+    info:
+      path: GolfWatch/Info.plist
+      properties:
+        CFBundleDisplayName: Golf
+        WKApplication: true
+        WKWatchOnly: true
+        NSLocationWhenInUseUsageDescription: Your position on the course gives the distance to the green.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.golfassistant.watch
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic

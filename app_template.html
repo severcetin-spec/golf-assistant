@@ -81,16 +81,18 @@
   </div>
   <div id="setup" class="warn note" style="margin:8px 0"></div>
   <svg id="map" viewBox="0 0 360 480"></svg>
+  <div id="gpsNote" class="note" style="margin-top:4px"></div>
   <div class="row" style="margin-top:8px">
     <button id="gps" class="primary">Use my GPS</button>
     <button id="toTee">Put me on the tee</button>
+    <button id="photo">Map</button>
     <button id="unassign" style="display:none">Undo green</button>
     <button id="view3d">3D view</button>
   </div>
   <div id="box3d" style="display:none;margin-top:8px">
     <div id="c3d" style="width:min(100%, calc(62svh * 0.75));margin:0 auto;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#87b7e0;touch-action:none"></div>
-    <div class="row" style="margin-top:6px"><button id="fly">Fly the hole</button><button id="fromMe">View from my position</button></div>
-    <div class="note">Drag to turn, pinch or scroll to zoom. Height is exaggerated 1.5× so slopes are easier to see. Terrain: open elevation data (about 10–30 m detail), so it shows the big slopes, not green breaks.</div>
+    <div class="row" style="margin-top:6px"><button id="fly">Fly the hole</button><button id="fromMe">From my position</button><button id="greenView">Green</button></div>
+    <div class="note">Drag to turn, pinch or scroll to zoom. Height is exaggerated 1.5× so slopes are easier to see. Trees, paths and buildings come from OpenStreetMap; the ground photo is IGN (France). Terrain detail is about 10–30 m, so it shows the big slopes, not green breaks.</div>
   </div>
   <div class="dist" id="dist"></div>
   <div class="club" id="clubtip"></div>
@@ -253,6 +255,24 @@ function updateHcp() {
     : `Par ${par}. Your playing handicap for ${round.toLowerCase()} from these tees: <b>${ch}</b>, so your personal target is <b>${par + ch}</b>.`;
 }
 
+// ---------- aerial photos (IGN Géoplateforme orthophotos, France, open licence)
+const inFrance = c => c[0] > 41 && c[0] < 51.6 && c[1] > -5.6 && c[1] < 10;
+const ORTHO = (z, x, y) => `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM_0_19&FORMAT=image/jpeg&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}`;
+function tileXY(ll, z) { const n = 2 ** z; return [(ll[1] + 180) / 360 * n, (1 - Math.asinh(Math.tan(ll[0] * Math.PI / 180)) / Math.PI) / 2 * n]; }
+function tileLL(x, y, z) { const n = 2 ** z; return [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180]; }
+// tiles covering a set of [lat, lon] corners, at the zoom that gives about `mpp` metres per pixel
+function tilesFor(corners, mpp, maxTiles) {
+  let z = Math.max(14, Math.min(19, Math.round(Math.log2(156543 * Math.cos(corners[0][0] * Math.PI / 180) / mpp))));
+  for (;; z--) {
+    const t = corners.map(c => tileXY(c, z)), xs = t.map(q => q[0]), ys = t.map(q => q[1]);
+    const x0 = Math.floor(Math.min(...xs)), x1 = Math.floor(Math.max(...xs)), y0 = Math.floor(Math.min(...ys)), y1 = Math.floor(Math.max(...ys));
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) <= maxTiles || z <= 14) {
+      const out = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) out.push({ z, x, y }); return out; }
+  }
+}
+let photoOn = store.get('photo', true), photoBroken = false;
+const usePhoto = () => photoOn && !photoBroken && C && inFrance(C.center);
+
 // ---------- drawing
 function holeFrame(h) {
   // rotate so the tee is at the bottom and the green at the top
@@ -284,11 +304,22 @@ const FILL = { fairway: '#4f9a5e', green: '#8be09a', tee: '#c9e8b0', bunker: '#e
 let frame = null;
 function draw(h) {
   frame = holeFrame(h) || courseFrame();
-  const svg = [];
+  const svg = [], photo = usePhoto();
+  if (photo) {
+    const corners = [[0, 0], [360, 0], [0, 480], [360, 480]].map(q => frame.fromSvg(q[0], q[1]));
+    svg.push('<rect width="360" height="480" fill="#2f5a34"/>');
+    tilesFor(corners, 0.33 / frame.scale, 48).forEach(t => {
+      const nw = frame.toSvg(tileLL(t.x, t.y, t.z)), ne = frame.toSvg(tileLL(t.x + 1, t.y, t.z)), sw = frame.toSvg(tileLL(t.x, t.y + 1, t.z));
+      const m = [ne[0] - nw[0], ne[1] - nw[1], sw[0] - nw[0], sw[1] - nw[1], nw[0], nw[1]].map(v => v.toFixed(3)).join(' ');
+      svg.push(`<image class="ph" href="${ORTHO(t.z, t.x, t.y)}" x="0" y="0" width="1.004" height="1.004" preserveAspectRatio="none" transform="matrix(${m})"/>`);
+    });
+  }
   const order = ['rough', 'fairway', 'driving_range', 'water', 'water_hazard', 'lateral_water_hazard', 'tee', 'bunker', 'green'];
   C.features.slice().sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type)).forEach(f => {
     const d = f.pts.map(frame.toSvg).map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
-    svg.push(`<polygon points="${d}" fill="${FILL[f.type] || '#555'}" opacity="${h.green ? 1 : .85}"/>`);
+    if (!photo) svg.push(`<polygon points="${d}" fill="${FILL[f.type] || '#555'}" opacity="${h.green ? 1 : .85}"/>`);
+    else if (f.type !== 'rough' && f.type !== 'fairway' && f.type !== 'driving_range')
+      svg.push(`<polygon points="${d}" fill="none" stroke="${FILL[f.type] || '#fff'}" stroke-width="1" opacity=".8"/>`);
   });
   if (!h.green) {   // setup: let the player pick this hole's green
     (C.free_greens || []).forEach((g, k) => {
@@ -306,9 +337,25 @@ function draw(h) {
     const p = frame.toSvg(me);
     if (h.green) { const g = frame.toSvg(h.green.c);
       svg.push(`<line x1="${p[0]}" y1="${p[1]}" x2="${g[0]}" y2="${g[1]}" stroke="#ffd34d" stroke-width="1.5"/>`); }
-    svg.push(`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#2a7fff" stroke="#fff" stroke-width="2"/>`);
+    if (!followingGps()) svg.push(`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#ff9f1a" stroke="#fff" stroke-width="2"/>`);
   }
+  if (gps) {   // the real position: blue dot, accuracy circle, direction of travel
+    const p = frame.toSvg(gps.ll), r = Math.min(200, gps.acc * frame.scale);
+    if (p[0] > -50 && p[0] < 410 && p[1] > -50 && p[1] < 530) {
+      svg.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${r.toFixed(1)}" fill="#2a7fff" fill-opacity=".18" stroke="#2a7fff" stroke-opacity=".5"/>`);
+      if (gps.heading != null && !isNaN(gps.heading)) {
+        const q = frame.toSvg(P.ll((([x, y]) => [x + 12 * Math.sin(gps.heading * Math.PI / 180), y + 12 * Math.cos(gps.heading * Math.PI / 180)])(P.xy(gps.ll))));
+        const a = Math.atan2(q[0] - p[0], -(q[1] - p[1])) * 180 / Math.PI;
+        svg.push(`<path d="M${p[0]} ${p[1] - 17} l-6 8 h12z" fill="#2a7fff" transform="rotate(${a.toFixed(0)} ${p[0]} ${p[1]})"/>`);
+      }
+      svg.push(`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#2a7fff" stroke="#fff" stroke-width="2.5"><animate attributeName="r" values="7;8.5;7" dur="2s" repeatCount="indefinite"/></circle>`);
+    }
+  }
+  if (photo) svg.push('<text x="356" y="476" text-anchor="end" font-size="8" fill="#fff" opacity=".8">Photo © IGN</text>');
   $('map').innerHTML = svg.join('');
+  if (photo) { const ims = $('map').querySelectorAll('image.ph'); let bad = 0;
+    ims.forEach(im => im.addEventListener('error', () => { if (++bad >= Math.min(3, ims.length) && !photoBroken) { photoBroken = true; draw(holes[idx]); gpsStatus(); } })); }
+  gpsStatus();
 }
 
 // ---------- screen
@@ -325,7 +372,7 @@ function show() {
     ? `This hole's green isn't linked in the map data yet. Tap the yellow circle on hole ${h.n}'s green to set it up (saved on this device). Tap it while standing on the tee with GPS on to record the tee too.`
     : (h.green.user ? 'Green set up by you on this device.' : '');
   $('unassign').style.display = h.green && h.green.user ? '' : 'none';
-  if (!me && h.green && h.tees && h.tees[0]) me = h.tees[0].pos;
+  if (!me && h.green) me = gpsNear(h) ? gps.ll : (h.tees && h.tees[0] ? h.tees[0].pos : null);
   draw(h); distances(); renderScore();
   if ($('box3d').style.display !== 'none' && window.THREE) build3d();
 }
@@ -361,26 +408,89 @@ $('map').addEventListener('click', ev => {
     let best = null, bd = 1e9;
     (C.free_greens || []).forEach(g => { const p = frame.toSvg(g.center); const dd = Math.hypot(p[0] - sx, p[1] - sy); if (dd < bd) { bd = dd; best = g; } });
     if (best && bd < 25) {
-      (fixes[C.name] = fixes[C.name] || {})[h.n] = { green: best.outline, tee: me && gpsOn ? me : null };
+      (fixes[C.name] = fixes[C.name] || {})[h.n] = { green: best.outline, tee: gps && gpsOn() ? gps.ll : null };
       store.set('fixes', fixes); const n = idx; setRound(round); idx = n; me = null; show();
     }
     return;
   }
-  me = frame.fromSvg(sx, sy); draw(h); distances();
+  me = frame.fromSvg(sx, sy); planned = true; draw(h); distances(); gpsButton();
 });
-let gpsOn = false, watchId = null;
+// ---------- live GPS: the real position of the player
+let gps = null, watchId = null, planned = false, autoPicked = false, gpsErr = '';
+const gpsOn = () => watchId != null;
+const followingGps = () => gps && !planned && me && hav(me, gps.ll) < 0.5;
+function gpsNear(h) { return gps && h.green && hav(gps.ll, h.green.c) < 1500; }
+function startGps(quiet) {
+  if (!navigator.geolocation) { gpsErr = 'GPS is not available in this browser.'; gpsStatus(); return; }
+  if (watchId != null) return;
+  watchId = navigator.geolocation.watchPosition(onFix, e => {
+    navigator.geolocation.clearWatch(watchId); watchId = null; gps = null;
+    gpsErr = e.code === 1 ? 'Location permission is off. Allow location for this page (Safari: aA › Website Settings › Location) to see your real position.'
+                          : 'No GPS signal yet (' + e.message + ').';
+    gpsButton(); gpsStatus();
+  }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 30000 });
+  gpsErr = ''; gpsButton(); gpsStatus();
+}
+function stopGps() { if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; gps = null; gpsButton(); show(); }
+function nearestCourse(ll) { let bi = -1, bd = Infinity; COURSES.forEach((c, i) => { const d = hav(ll, c.center); if (d < bd) { bd = d; bi = i; } }); return [bi, bd]; }
+function nearestHole(ll) {   // the hole whose tee-to-green line passes closest to the player
+  let bi = -1, bd = Infinity;
+  holes.forEach((h, i) => { if (!h.green) return;
+    const line = (h.line && h.line.length > 1 ? h.line : [h.tees && h.tees[0] ? h.tees[0].pos : h.green.c, h.green.c]).map(P.xy), q = P.xy(ll);
+    for (let k = 0; k < line.length - 1; k++) { const a = line[k], b = line[k + 1], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2)), d = Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy);
+      if (d < bd) { bd = d; bi = i; } } });
+  return [bi, bd];
+}
+function onFix(p) {
+  const first = !gps;
+  gps = { ll: [p.coords.latitude, p.coords.longitude], acc: p.coords.accuracy, heading: p.coords.speed > 0.5 ? p.coords.heading : null };
+  gpsErr = '';
+  if (!autoPicked) {   // first fix: open the course and the hole the player is on
+    autoPicked = true;
+    const [ci, cd] = nearestCourse(gps.ll);
+    if (ci >= 0 && cd < 2500 && COURSES[ci] !== C) { $('course').value = ci; loadCourse(ci); }
+    const [hi, hd] = nearestHole(gps.ll);
+    if (hi >= 0 && hd < 80 && hi !== idx) { idx = hi; me = null; show(); }
+  } else if (!planned && holes[idx + 1] && holes[idx + 1].tees && holes[idx + 1].tees[0] && hav(gps.ll, holes[idx + 1].tees[0].pos) < 25) {
+    idx++; me = null; show();   // walked onto the next tee
+  }
+  const h = holes[idx];
+  if (!planned && h.green && gpsNear(h)) me = gps.ll;
+  if (first) show(); else { draw(h); distances(); }
+  gpsButton();
+}
+function gpsButton() {
+  $('gps').textContent = !gpsOn() ? 'Use my GPS' : !gps ? 'Finding GPS…' : planned ? 'Back to my position' : `GPS live ±${Math.round(gps.acc)} m`;
+  $('gps').classList.toggle('primary', !gpsOn() || planned);
+}
+function gpsStatus() {
+  const h = holes[idx], el = $('gpsNote'); if (!el || !h) return;
+  let t = '';
+  if (gps) {
+    const dg = h.green ? hav(gps.ll, h.green.c) : null;
+    if (dg != null && dg >= 1500) {
+      const [ci, cd] = nearestCourse(gps.ll);
+      t = `📍 You are ${(dg / 1000).toFixed(dg < 10000 ? 1 : 0)} km from this hole, so distances are shown from the tee.` +
+          (ci >= 0 && COURSES[ci] !== C && cd < 2500 ? ` You seem to be at ${COURSES[ci].name}.` : '');
+    } else if (planned) t = `📍 Blue dot = your real position (±${Math.round(gps.acc)} m). Orange dot = the spot you tapped; distances are from there.`;
+    else t = `📍 Live position, accurate to about ${Math.round(gps.acc)} m. Distances update as you walk.`;
+  } else if (gpsOn()) t = '📍 Looking for your GPS position…';
+  else if (gpsErr) t = '📍 ' + gpsErr;
+  else t = '📍 GPS is off: distances are from the tee. Tap the map to measure from any spot.';
+  if (usePhoto() === false && photoOn && photoBroken) t += ' The aerial photo could not load here, so the drawn map is shown.';
+  el.textContent = t;
+}
 $('gps').onclick = () => {
-  if (!navigator.geolocation) { alertNote('GPS is not available in this browser.'); return; }
-  if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; gpsOn = false; $('gps').textContent = 'Use my GPS'; return; }
-  watchId = navigator.geolocation.watchPosition(p => {
-    gpsOn = true; $('gps').textContent = `GPS on (±${Math.round(p.coords.accuracy)} m) – tap to stop`;
-    me = [p.coords.latitude, p.coords.longitude]; draw(holes[idx]); distances();
-  }, e => { alertNote('GPS is not available here (' + e.message + '). Tap the map instead; GPS works when the page is opened directly in Safari on the course.'); watchId = null; $('gps').textContent = 'Use my GPS'; }, { enableHighAccuracy: true, maximumAge: 2000 });
+  if (!gpsOn()) { autoPicked = true; startGps(); return; }
+  if (planned) { planned = false; me = gps ? gps.ll : me; show(); gpsButton(); return; }
+  stopGps();
 };
+$('photo').onclick = () => { photoOn = !photoOn; store.set('photo', photoOn); photoBroken = false; $('photo').textContent = photoOn ? 'Map' : 'Photo'; draw(holes[idx]); };
 function alertNote(t) { $('setup').textContent = t; }
-$('toTee').onclick = () => { const h = holes[idx]; if (h.tees && h.tees[0]) { me = h.tees[0].pos; draw(h); distances(); } };
-$('prev').onclick = () => { idx = (idx - 1 + holes.length) % holes.length; me = null; show(); };
-$('next').onclick = () => { idx = (idx + 1) % holes.length; me = null; show(); };
+$('toTee').onclick = () => { const h = holes[idx]; if (h.tees && h.tees[0]) { me = h.tees[0].pos; planned = true; draw(h); distances(); gpsButton(); } };
+$('prev').onclick = () => { idx = (idx - 1 + holes.length) % holes.length; me = null; planned = false; show(); gpsButton(); };
+$('next').onclick = () => { idx = (idx + 1) % holes.length; me = null; planned = false; show(); gpsButton(); };
 $('unassign').onclick = () => { const h = holes[idx]; if (fixes[C.name]) delete fixes[C.name][h.n]; store.set('fixes', fixes); const n = idx; setRound(round); idx = n; show(); };
 $('course').onchange = () => loadCourse(+$('course').value);
 $('tee').onchange = () => { updateHcp(); show(); };
@@ -548,50 +658,205 @@ async function open3d() {
   if (!terrainGrid()) { $('c3d').textContent = 'No terrain data for this course yet.'; return; }
   build3d();
 }
+function hAtSmooth(x, y) {   // bicubic (Catmull-Rom) height, metres
+  const g = terrainGrid(); if (!g) return 0;
+  const fx = Math.max(1, Math.min(g.nx - 2.001, (x - g.x0) / g.step)), fy = Math.max(1, Math.min(g.ny - 2.001, (y - g.y0) / g.step));
+  const i = Math.floor(fx), j = Math.floor(fy), tx = fx - i, ty = fy - j, H = (a, b) => C._h[b * g.nx + a] / 10;
+  const cr = (p0, p1, p2, p3, t) => p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
+  const row = jj => cr(H(i - 1, jj), H(i, jj), H(i + 1, jj), H(i + 2, jj), tx);
+  return cr(row(j - 1), row(j), row(j + 1), row(j + 2), ty);
+}
+function rnd(seed) { let s = seed | 0 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function labelSprite(text, bg, fg, h) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'); g.font = 'bold 44px -apple-system,Helvetica,Arial';
+  const w = Math.ceil(g.measureText(text).width) + 36; c.width = w; c.height = 64;
+  g.font = 'bold 44px -apple-system,Helvetica,Arial'; g.fillStyle = bg; g.beginPath();
+  if (g.roundRect) g.roundRect(0, 0, w, 64, 18); else g.rect(0, 0, w, 64); g.fill();
+  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, 34);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
+  sp.scale.set(h * w / 64, h, 1); sp.renderOrder = 10; return sp;
+}
 function build3d() {
   const h = holes[idx]; if (!h.green) { $('c3d').textContent = 'Set up this hole\'s green first.'; return; }
   const el = $('c3d'); el.innerHTML = '';
   const W = el.clientWidth, H = el.clientHeight;
   const tee = (h.tees && h.tees[0] ? h.tees[0].pos : h.line[0]), A = P.xy(tee), B = P.xy(h.green.c);
   const xs = [A[0], B[0]].concat((h.line || []).map(p => P.xy(p)[0])), ys = [A[1], B[1]].concat((h.line || []).map(p => P.xy(p)[1]));
-  const m = 90, x0 = Math.min(...xs) - m, x1 = Math.max(...xs) + m, y0 = Math.min(...ys) - m, y1 = Math.max(...ys) + m;
-  const step = 4, nx = Math.ceil((x1 - x0) / step), ny = Math.ceil((y1 - y0) / step);
-  let base = Infinity; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) base = Math.min(base, hAt(x0 + i * step, y0 + j * step));
-  const Y = (x, y) => (hAt(x, y) - base) * EX;
-  // texture from map features
-  const tw = 1024, th = Math.round(1024 * (y1 - y0) / (x1 - x0)), cv = document.createElement('canvas'); cv.width = tw; cv.height = th;
-  const g = cv.getContext('2d'); g.fillStyle = '#2f6a3c'; g.fillRect(0, 0, tw, th);
-  const order = ['rough', 'fairway', 'driving_range', 'water', 'water_hazard', 'lateral_water_hazard', 'tee', 'bunker', 'green'];
-  C.features.slice().sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type)).forEach(f => {
-    g.fillStyle = FILL[f.type] || '#555'; g.beginPath();
-    f.pts.forEach((p, k) => { const q = P.xy(p), u = (q[0] - x0) / (x1 - x0) * tw, v = (y1 - q[1]) / (y1 - y0) * th; k ? g.lineTo(u, v) : g.moveTo(u, v); });
-    g.closePath(); g.fill(); });
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x87b7e0); scene.fog = new THREE.Fog(0x87b7e0, 400, 1400);
+  const m = 110, x0 = Math.min(...xs) - m, x1 = Math.max(...xs) + m, y0 = Math.min(...ys) - m, y1 = Math.max(...ys) + m;
+  const step = 2, nx = Math.ceil((x1 - x0) / step), ny = Math.ceil((y1 - y0) / step);
+  const inBox = q => q[0] > x0 && q[0] < x1 && q[1] > y0 && q[1] < y1;
+  // course features in local metres, with bounding boxes
+  const feats = C.features.map(f => { const pts = f.pts.map(P.xy), fx = pts.map(p => p[0]), fy = pts.map(p => p[1]);
+    return { type: f.type, pts, bb: [Math.min(...fx), Math.min(...fy), Math.max(...fx), Math.max(...fy)] }; })
+    .filter(f => f.bb[2] > x0 && f.bb[0] < x1 && f.bb[3] > y0 && f.bb[1] < y1);
+  const inF = (q, f) => q[0] >= f.bb[0] && q[0] <= f.bb[2] && q[1] >= f.bb[1] && q[1] <= f.bb[3] && inPoly(q, f.pts);
+  const isWater = t => /water/.test(t);
+  // ---- micro-shaping of the ground: raised greens and tees, sunken bunkers, flat water
+  const gw = nx + 1, gh = ny + 1, sc = document.createElement('canvas'); sc.width = gw; sc.height = gh;
+  const sg = sc.getContext('2d'); sg.fillStyle = '#000'; sg.fillRect(0, 0, gw, gh);
+  const gpath = (ctx, pts, kx, ky) => { ctx.beginPath(); pts.forEach((q, k) => { const u = (q[0] - x0) * kx, v = (y1 - q[1]) * ky; k ? ctx.lineTo(u, v) : ctx.moveTo(u, v); }); ctx.closePath(); };
+  feats.forEach(f => { const col = f.type === 'bunker' ? '#f00' : f.type === 'green' ? '#0f0' : f.type === 'tee' ? '#00f' : null;
+    if (!col) return; sg.fillStyle = col; sg.globalCompositeOperation = 'lighter'; gpath(sg, f.pts, 1 / step, 1 / step); sg.fill(); });
+  const sd = sg.getImageData(0, 0, gw, gh).data, chan = c => { const a = new Float32Array(gw * gh); for (let k = 0; k < a.length; k++) a[k] = sd[k * 4 + c] / 255; return a; };
+  const blur = (a, r) => { const t = new Float32Array(a.length);
+    for (let pass = 0; pass < 2; pass++) {
+      for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { let s = 0, n = 0; for (let d = -r; d <= r; d++) { const ii = i + d; if (ii >= 0 && ii < gw) { s += a[j * gw + ii]; n++; } } t[j * gw + i] = s / n; }
+      for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { let s = 0, n = 0; for (let d = -r; d <= r; d++) { const jj = j + d; if (jj >= 0 && jj < gh) { s += t[jj * gw + i]; n++; } } a[j * gw + i] = s / n; } }
+    return a; };
+  const bun = blur(chan(0), 1), grn = blur(chan(1), 2), tb = blur(chan(2), 1);
+  let base = Infinity; for (let j = 0; j <= ny; j += 4) for (let i = 0; i <= nx; i += 4) base = Math.min(base, hAtSmooth(x0 + i * step, y0 + j * step));
+  const waters = feats.filter(f => isWater(f.type)).map(f => Object.assign(f, { lvl: Math.min(...f.pts.map(q => hAtSmooth(q[0], q[1]))) }));
+  const ground = (x, y) => (hAtSmooth(x, y) - base) * EX;
+  const off = (i, j) => { const k = j * gw + i; return 0.45 * grn[k] + 0.5 * tb[k] - 1.0 * bun[k]; };
+  const Yg = (x, y) => { const i = Math.round((x - x0) / step), j = Math.round((y1 - y) / step);
+    return ground(x, y) + (i >= 0 && i < gw && j >= 0 && j < gh ? off(i, j) : 0); };
+  const Y = Yg;
+  // ---- ground texture: drawn course (always) and the aerial photo when it loads
+  const tw = 2048, th = Math.min(4096, Math.round(2048 * (y1 - y0) / (x1 - x0))), kx = tw / (x1 - x0), ky = th / (y1 - y0);
+  const cv = document.createElement('canvas'); cv.width = tw; cv.height = th; const g = cv.getContext('2d');
+  const dir2 = [B[0] - A[0], B[1] - A[1]], dl = Math.hypot(...dir2) || 1, ux = dir2[0] / dl, uy = dir2[1] / dl;
+  function paintDrawn() {
+    g.fillStyle = '#3b7338'; g.fillRect(0, 0, tw, th);
+    const img = g.getImageData(0, 0, tw, th), d = img.data, r = rnd(7);   // grass grain
+    for (let k = 0; k < d.length; k += 4) { const n = (r() - 0.5) * 22; d[k] += n * 0.6; d[k + 1] += n; d[k + 2] += n * 0.4; }
+    g.putImageData(img, 0, 0);
+    const env = C.env || {};
+    (env.woods || []).forEach(w => { const pts = []; for (let k = 0; k < w.length; k += 2) pts.push([w[k], w[k + 1]]); g.fillStyle = '#2a5428'; gpath(g, pts, kx, ky); g.fill(); });
+    (env.paths || []).forEach(l => { g.strokeStyle = '#b9b3a2'; g.lineWidth = 2.6 * kx; g.lineCap = 'round'; g.beginPath();
+      for (let k = 0; k < l.length; k += 2) { const u = (l[k] - x0) * kx, v = (y1 - l[k + 1]) * ky; k ? g.lineTo(u, v) : g.moveTo(u, v); } g.stroke(); });
+    const order = ['rough', 'driving_range', 'fairway', 'water', 'water_hazard', 'lateral_water_hazard', 'tee', 'green', 'bunker'];
+    feats.slice().sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type)).forEach(f => {
+      g.save(); gpath(g, f.pts, kx, ky);
+      if (f.type === 'fairway' || f.type === 'tee' || f.type === 'driving_range') {   // first cut, then mowing stripes
+        g.strokeStyle = '#4b8a45'; g.lineWidth = 3 * kx; g.stroke(); g.fillStyle = f.type === 'tee' ? '#7cc06c' : '#5aa552'; g.fill(); g.clip();
+        const sw = (f.type === 'tee' ? 2 : 9) * kx; g.translate((A[0] - x0) * kx, (y1 - A[1]) * ky); g.rotate(Math.atan2(-uy, ux) + Math.PI / 2);
+        g.fillStyle = 'rgba(255,255,255,.07)'; for (let s = -2000; s < 2000; s += 2 * sw) g.fillRect(s, -3000, sw, 6000);
+      } else if (f.type === 'green') {
+        g.strokeStyle = '#5fb058'; g.lineWidth = 3.2 * kx; g.stroke(); g.fillStyle = '#7fd06f'; g.fill(); g.clip();
+        g.translate((B[0] - x0) * kx, (y1 - B[1]) * ky); g.rotate(Math.PI / 4); const sw = 2.5 * kx;
+        g.fillStyle = 'rgba(255,255,255,.08)'; for (let s = -400; s < 400; s += 2 * sw) g.fillRect(s, -400, sw, 800);
+      } else if (f.type === 'bunker') {
+        g.fillStyle = '#e9dcae'; g.fill(); g.clip(); g.strokeStyle = 'rgba(120,95,50,.55)'; g.lineWidth = 1.6 * kx; gpath(g, f.pts, kx, ky); g.stroke();
+      } else if (isWater(f.type)) {
+        g.fillStyle = '#2e6f9e'; g.fill(); g.strokeStyle = '#5a7d4a'; g.lineWidth = 1.2 * kx; g.stroke();
+      } else if (f.type === 'rough') { g.fillStyle = '#356b33'; g.fill(); }
+      g.restore();
+    });
+  }
+  paintDrawn();
+  // ---- scene
+  const scene = new THREE.Scene();
+  const sky = document.createElement('canvas'); sky.width = 2; sky.height = 256; const sk = sky.getContext('2d'), grd = sk.createLinearGradient(0, 0, 0, 256);
+  grd.addColorStop(0, '#3d7fd1'); grd.addColorStop(0.7, '#a9cdee'); grd.addColorStop(1, '#e3eef7'); sk.fillStyle = grd; sk.fillRect(0, 0, 2, 256);
+  scene.background = new THREE.CanvasTexture(sky); scene.fog = new THREE.Fog(0xcfe2f3, 500, 1700);
   const geo = new THREE.PlaneGeometry(x1 - x0, y1 - y0, nx, ny); geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
-  for (let k = 0; k < pos.count; k++) { const x = pos.getX(k) + (x0 + x1) / 2, y = -pos.getZ(k) + (y0 + y1) / 2; pos.setY(k, Y(x, y)); }
+  for (let k = 0; k < pos.count; k++) { const i = k % gw, j = Math.floor(k / gw), x = x0 + i * step, y = y1 - j * step; pos.setY(k, ground(x, y) + off(i, j)); }
   geo.computeVertexNormals();
-  const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4;
-  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex }));
+  const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 8;
+  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex })); mesh.receiveShadow = true;
   mesh.position.set((x0 + x1) / 2, 0, -(y0 + y1) / 2); scene.add(mesh);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x445533, 0.75));
-  const sun = new THREE.DirectionalLight(0xffffff, 0.7); sun.position.set(-300, 400, 200); scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xdfefff, 0x4a5a30, 0.7));
+  const sun = new THREE.DirectionalLight(0xfff4e0, 0.75); const cx = (x0 + x1) / 2, cz = -(y0 + y1) / 2, rad = Math.hypot(x1 - x0, y1 - y0) / 2;
+  sun.position.set(cx - 250, 420, cz + 180); sun.target.position.set(cx, 0, cz); scene.add(sun, sun.target);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -rad, right: rad, top: rad, bottom: -rad, near: 50, far: 1400 }); sun.shadow.bias = -0.0008;
   const P3 = q => new THREE.Vector3(q[0], Y(q[0], q[1]), -q[1]);
-  // flag
-  const fg = P3(B), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 9), new THREE.MeshLambertMaterial({ color: 0xffffff }));
-  pole.position.copy(fg).add(new THREE.Vector3(0, 4.5, 0)); scene.add(pole);
-  const flag = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 2.2), new THREE.MeshBasicMaterial({ color: 0xdd2222, side: THREE.DoubleSide }));
-  flag.position.copy(fg).add(new THREE.Vector3(1.75, 7.8, 0)); scene.add(flag);
+  // water surfaces
+  waters.forEach(f => { const shp = new THREE.Shape(f.pts.map(q => new THREE.Vector2(q[0], q[1])));
+    const w = new THREE.Mesh(new THREE.ShapeGeometry(shp), new THREE.MeshPhongMaterial({ color: 0x2f74a8, transparent: true, opacity: 0.85, shininess: 90, specular: 0x99bbdd }));
+    w.rotation.x = -Math.PI / 2; w.position.y = (f.lvl - base) * EX + 0.15; scene.add(w); });
+  // trees from OpenStreetMap: single trees, tree rows, and woods
+  const env = C.env || {}, spots = [], R = rnd(Math.round(B[0] * 13 + B[1] * 7));
+  const playable = q => feats.some(f => f.type !== 'rough' && inF(q, f));
+  for (let k = 0; k < (env.trees || []).length; k += 2) { const q = [env.trees[k], env.trees[k + 1]]; if (inBox(q)) spots.push(q); }
+  (env.rows || []).forEach(l => { for (let k = 0; k + 3 < l.length; k += 2) { const a = [l[k], l[k + 1]], b = [l[k + 2], l[k + 3]], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    for (let s = 0; s < L; s += 7) { const q = [a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L]; if (inBox(q)) spots.push(q); } } });
+  (env.woods || []).forEach(w => { const pts = []; for (let k = 0; k < w.length; k += 2) pts.push([w[k], w[k + 1]]);
+    const bx = pts.map(p => p[0]), by = pts.map(p => p[1]);
+    const ax0 = Math.max(x0, Math.min(...bx)), ax1 = Math.min(x1, Math.max(...bx)), ay0 = Math.max(y0, Math.min(...by)), ay1 = Math.min(y1, Math.max(...by));
+    for (let y = ay0; y < ay1; y += 8) for (let x = ax0; x < ax1; x += 8) { const q = [x + (R() - 0.5) * 7, y + (R() - 0.5) * 7];
+      if (spots.length < 5000 && inPoly(q, pts) && !playable(q)) spots.push(q); } });
+  if (spots.length) {
+    const n = spots.length, pine = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 7).translate(0, 0.5, 0), new THREE.MeshLambertMaterial({ color: 0xffffff }), n);
+    const leaf = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), n);
+    const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.28, 1, 5).translate(0, 0.5, 0), new THREE.MeshLambertMaterial({ color: 0x6b4a2f }), n);
+    const o = new THREE.Object3D(), col = new THREE.Color(); let np = 0, nl = 0;
+    spots.forEach((q, k) => { const ht = 7 + R() * 9, y = Y(q[0], q[1]), isPine = R() < 0.55;
+      o.position.set(q[0], y, -q[1]); o.rotation.set(0, R() * 6.28, 0); o.scale.set(1, ht * (isPine ? 0.35 : 0.45), 1); o.updateMatrix(); trunk.setMatrixAt(k, o.matrix);
+      col.setHSL(0.27 + R() * 0.08, 0.35 + R() * 0.2, 0.2 + R() * 0.1);
+      if (isPine) { o.position.set(q[0], y + ht * 0.3, -q[1]); const r = 1.8 + R() * 1.6; o.scale.set(r, ht * 0.75, r); o.updateMatrix(); pine.setMatrixAt(np, o.matrix); pine.setColorAt(np++, col); }
+      else { const r = 2.4 + R() * 2.2; o.position.set(q[0], y + ht * 0.45 + r * 0.6, -q[1]); o.scale.set(r, r * (0.8 + R() * 0.4), r); o.updateMatrix(); leaf.setMatrixAt(nl, o.matrix); leaf.setColorAt(nl++, col); } });
+    pine.count = np; leaf.count = nl;
+    [pine, leaf, trunk].forEach(im => { im.castShadow = true; im.receiveShadow = false; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); });
+  }
+  // buildings: Provençal walls and terracotta roofs
+  (env.buildings || []).forEach(b => { const pts = []; for (let k = 0; k < b.length; k += 2) pts.push([b[k], b[k + 1]]);
+    if (!pts.some(inBox) || pts.length < 3) return;
+    const lo = Math.min(...pts.map(q => Y(q[0], q[1]))), area = Math.abs(pts.reduce((s, q, k) => { const r = pts[(k + 1) % pts.length]; return s + q[0] * r[1] - r[0] * q[1]; }, 0)) / 2;
+    const hgt = area > 400 ? 8 : 5.5, shp = new THREE.Shape(pts.map(q => new THREE.Vector2(q[0], q[1])));
+    const geoB = new THREE.ExtrudeGeometry(shp, { depth: hgt, bevelEnabled: false }); geoB.rotateX(-Math.PI / 2);
+    const mb = new THREE.Mesh(geoB, [new THREE.MeshLambertMaterial({ color: 0xb8553a }), new THREE.MeshLambertMaterial({ color: 0xeadcc4 })]);
+    mb.position.y = lo - 0.5; mb.castShadow = true; scene.add(mb); });
+  // flag, cup and green markers
+  const fg = P3(B), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.4, 8), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+  pole.position.copy(fg).add(new THREE.Vector3(0, 1.2, 0)); pole.castShadow = true; scene.add(pole);
+  const flagGeo = new THREE.PlaneGeometry(0.75, 0.5, 8, 2), flag = new THREE.Mesh(flagGeo, new THREE.MeshLambertMaterial({ color: 0xe02222, side: THREE.DoubleSide }));
+  flagGeo.translate(0.375, 0, 0); flag.position.copy(fg).add(new THREE.Vector3(0.06, 2.12, 0)); flag.castShadow = true; scene.add(flag);
+  const cup = new THREE.Mesh(new THREE.CircleGeometry(0.11, 16), new THREE.MeshBasicMaterial({ color: 0x111111 })); cup.rotation.x = -Math.PI / 2; cup.position.copy(fg).add(new THREE.Vector3(0, 0.03, 0)); scene.add(cup);
+  // tee markers in the colour of each tee set
+  const teeCol = n => /white|blanc/i.test(n) ? 0xffffff : /yellow|jaune/i.test(n) ? 0xffd400 : /blue|bleu/i.test(n) ? 0x1f5fd6 : /red|rouge/i.test(n) ? 0xd62020 : /black|noir/i.test(n) ? 0x111111 : 0xffffff;
+  (h.tees || []).forEach(t => { const q = P.xy(t.pos), px = -uy * 3, py = ux * 3;
+    [[q[0] + px, q[1] + py], [q[0] - px, q[1] - py]].forEach(z => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), new THREE.MeshLambertMaterial({ color: teeCol(t.name || '') }));
+      s.position.copy(P3(z)).add(new THREE.Vector3(0, 0.2, 0)); scene.add(s); }); });
+  // distance posts on the line of play: 200 blue, 150 white, 100 red (metres to the centre of the green)
+  const line = (h.line && h.line.length > 1 ? h.line : [tee, h.green.c]).map(p => P.xy(p));
+  const cum = [0]; for (let k = 1; k < line.length; k++) cum.push(cum[k - 1] + Math.hypot(line[k][0] - line[k - 1][0], line[k][1] - line[k - 1][1]));
+  const along = s => { let k = 1; while (k < line.length - 1 && cum[k] < s) k++; const a = line[k - 1], b = line[k], L = cum[k] - cum[k - 1] || 1, r = Math.max(0, Math.min(1, (s - cum[k - 1]) / L)); return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r]; };
+  const tot = cum[cum.length - 1];
+  [[200, 0x1f5fd6, '#1f5fd6'], [150, 0xffffff, '#666'], [100, 0xd62020, '#d62020']].forEach(([dd, c3, cs]) => {
+    if (dd > tot - 20) return; const q = along(tot - dd), side = [q[0] - uy * 14, q[1] + ux * 14];
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.2, 8), new THREE.MeshLambertMaterial({ color: c3 }));
+    post.position.copy(P3(side)).add(new THREE.Vector3(0, 0.6, 0)); post.castShadow = true; scene.add(post);
+    const lb = labelSprite(String(dd), cs, '#fff', 2.6); lb.position.copy(P3(side)).add(new THREE.Vector3(0, 3, 0)); scene.add(lb); });
+  // player, aim line and live distance
   const dot = (q, c, r) => { const s = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshLambertMaterial({ color: c })); s.position.copy(P3(q)).add(new THREE.Vector3(0, r, 0)); scene.add(s); return s; };
-  dot(A, 0xffffff, 1.6);
-  const meXY = me ? P.xy(me) : A; const meDot = dot(meXY, 0x2a7fff, 1.4);
-  const cam = new THREE.PerspectiveCamera(55, W / H, 1, 3000);
-  const ren = new THREE.WebGLRenderer({ antialias: true }); ren.setSize(W, H); ren.setPixelRatio(Math.min(2, devicePixelRatio)); el.appendChild(ren.domElement);
+  const meDot = dot(me ? P.xy(me) : A, 0x2a7fff, 0.9);
+  const aimMat = new THREE.LineDashedMaterial({ color: 0xffd34d, dashSize: 3, gapSize: 2 }); let aim = null, meLbl = null;
+  function updateMe() {
+    const q = me ? P.xy(me) : A; meDot.position.copy(P3(q)).add(new THREE.Vector3(0, 0.9, 0));
+    if (aim) scene.remove(aim); const pts = [], L = Math.hypot(B[0] - q[0], B[1] - q[1]);
+    for (let s = 0; s <= L; s += 2) { const r = s / (L || 1), x = q[0] + (B[0] - q[0]) * r, y = q[1] + (B[1] - q[1]) * r; pts.push(new THREE.Vector3(x, Y(x, y) + 0.6, -y)); }
+    if (pts.length > 1) { aim = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), aimMat); aim.computeLineDistances(); scene.add(aim); }
+    if (meLbl) scene.remove(meLbl);
+    const dz = Math.round((Y(B[0], B[1]) - Y(q[0], q[1])) / EX);
+    meLbl = labelSprite(`${Math.round(me ? hav(me, h.green.c) : L)} m${dz ? (dz > 0 ? ` · ${dz} m up` : ` · ${-dz} m down`) : ''}`, 'rgba(0,0,0,.7)', '#fff', 3.4);
+    meLbl.position.copy(P3(B)).add(new THREE.Vector3(0, 5.2, 0)); scene.add(meLbl);
+  }
+  updateMe(); let lastMe = me;
+  const cam = new THREE.PerspectiveCamera(55, W / H, 0.5, 3000);
+  const ren = new THREE.WebGLRenderer({ antialias: true }); ren.setSize(W, H); ren.setPixelRatio(Math.min(2, devicePixelRatio));
+  ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; el.appendChild(ren.domElement);
+  // aerial photo on the ground (France); falls back to the drawn course if it can't load
+  if (usePhoto()) {
+    const corners = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(q => P.ll(q)), tiles = tilesFor(corners, (x1 - x0) / tw, 80);
+    let left = tiles.length, failed = false; const ph = document.createElement('canvas'); ph.width = tw; ph.height = th; const pg = ph.getContext('2d');
+    tiles.forEach(t => { const im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = () => { const nw = P.xy(tileLL(t.x, t.y, t.z)), ne = P.xy(tileLL(t.x + 1, t.y, t.z)), sw = P.xy(tileLL(t.x, t.y + 1, t.z));
+        const u = q => [(q[0] - x0) * kx, (y1 - q[1]) * ky], a = u(nw), b = u(ne), c = u(sw);
+        pg.setTransform((b[0] - a[0]) / 256, (b[1] - a[1]) / 256, (c[0] - a[0]) / 256, (c[1] - a[1]) / 256, a[0], a[1]); pg.drawImage(im, 0, 0, 257, 257); done(); };
+      im.onerror = () => { failed = true; done(); }; im.src = ORTHO(t.z, t.x, t.y); });
+    function done() { if (--left > 0 || failed || me3.stop) return;
+      try { pg.getImageData(0, 0, 1, 1); } catch (e) { return; }   // blocked by the browser: keep the drawn course
+      pg.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(ph, 0, 0);
+      feats.filter(f => f.type === 'green' || f.type === 'bunker').forEach(f => { gpath(g, f.pts, kx, ky); g.strokeStyle = f.type === 'green' ? 'rgba(160,255,150,.6)' : 'rgba(255,240,190,.5)'; g.lineWidth = 0.5 * kx; g.stroke(); });
+      tex.needsUpdate = true; }
+  }
   // orbit around a target
   const dir = new THREE.Vector3(B[0] - A[0], 0, -(B[1] - A[1])).normalize();
   let target = P3([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]), az = Math.atan2(-dir.x, -dir.z), el_ = 0.5, dist = Math.hypot(B[0] - A[0], B[1] - A[1]) * 0.9 + 60;
   let anim = null;
-  function place() { cam.position.set(target.x + dist * Math.cos(el_) * Math.sin(az), target.y + dist * Math.sin(el_), target.z + dist * Math.cos(el_) * Math.cos(az)); cam.lookAt(target); }
+  function place() { cam.position.set(target.x + dist * Math.cos(el_) * Math.sin(az), target.y + dist * Math.sin(el_), target.z + dist * Math.cos(el_) * Math.cos(az));
+    const gy = Y(cam.position.x, -cam.position.z) + 1.6; if (cam.position.y < gy) cam.position.y = gy; cam.lookAt(target); }
   function view(from, to, height) {   // camera at `from` looking at `to`
     const f = P3(from), t = P3(to); target = t.clone();
     const d = new THREE.Vector3().subVectors(f, t); d.y = 0; const L = d.length() || 1;
@@ -601,32 +866,39 @@ function build3d() {
   let drag = null, pinch = null;
   ren.domElement.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; anim = null; });
   addEventListener('pointerup', () => drag = null);
-  ren.domElement.addEventListener('pointermove', e => { if (!drag || pinch) return; az -= (e.clientX - drag[0]) * 0.008; el_ = Math.max(0.08, Math.min(1.4, el_ + (e.clientY - drag[1]) * 0.006)); drag = [e.clientX, e.clientY]; place(); });
-  ren.domElement.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(30, Math.min(1500, dist * (1 + e.deltaY * 0.001))); place(); }, { passive: false });
+  ren.domElement.addEventListener('pointermove', e => { if (!drag || pinch) return; az -= (e.clientX - drag[0]) * 0.008; el_ = Math.max(0.03, Math.min(1.45, el_ + (e.clientY - drag[1]) * 0.006)); drag = [e.clientX, e.clientY]; place(); });
+  ren.domElement.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(6, Math.min(1500, dist * (1 + e.deltaY * 0.001))); place(); }, { passive: false });
   ren.domElement.addEventListener('touchmove', e => { if (e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-    if (pinch) { dist = Math.max(30, Math.min(1500, dist * pinch / d)); place(); } pinch = d; e.preventDefault(); } }, { passive: false });
+    if (pinch) { dist = Math.max(6, Math.min(1500, dist * pinch / d)); place(); } pinch = d; e.preventDefault(); } }, { passive: false });
   ren.domElement.addEventListener('touchend', () => pinch = null);
   $('fly').onclick = () => {   // from behind the tee to the green
-    const path = (h.line || [tee, h.green.c]).map(p => P.xy(p)), seg = []; let tot = 0;
-    for (let i = 0; i < path.length - 1; i++) { const L = Math.hypot(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]); seg.push(L); tot += L; }
-    const t0 = performance.now(), dur = Math.min(12000, 3000 + tot * 18);
-    anim = now => { let u = Math.min(1, (now - t0) / dur), d = u * tot, i = 0; while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; }
+    const path = line, seg = []; let tt = 0;
+    for (let i = 0; i < path.length - 1; i++) { const L = Math.hypot(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]); seg.push(L); tt += L; }
+    const t0 = performance.now(), dur = Math.min(14000, 3500 + tt * 20);
+    anim = now => { let u = Math.min(1, (now - t0) / dur), d = u * tt, i = 0; u = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u); d = u * tt; while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; }
       const a = path[i], b = path[i + 1], r = seg[i] ? d / seg[i] : 0, p = [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r];
       const back = 40 * (1 - u) + 15, dx = (b[0] - a[0]) / (seg[i] || 1), dy = (b[1] - a[1]) / (seg[i] || 1);
       view([p[0] - dx * back, p[1] - dy * back], [p[0] + dx * 80, p[1] + dy * 80], 22 + 10 * (1 - u));
-      if (u >= 1) { anim = null; view([B[0] - dx * 60, B[1] - dy * 60], B, 18); } };
+      if ((now - t0) >= dur) { anim = null; view([B[0] - dx * 60, B[1] - dy * 60], B, 18); } };
   };
-  $('fromMe').onclick = () => { anim = null; const q = me ? P.xy(me) : A, dx = B[0] - q[0], dy = B[1] - q[1], L = Math.hypot(dx, dy) || 1; view([q[0] - dx / L * 45, q[1] - dy / L * 45], B, 24); };
+  $('fromMe').onclick = () => { anim = null; const q = me ? P.xy(me) : A, dx = B[0] - q[0], dy = B[1] - q[1], L = Math.hypot(dx, dy) || 1; view([q[0] - dx / L * 30, q[1] - dy / L * 30], B, 14); };
+  $('greenView').onclick = () => { anim = null; const q = me ? P.xy(me) : A, dx = B[0] - q[0], dy = B[1] - q[1], L = Math.hypot(dx, dy) || 1; view([B[0] - dx / L * 28, B[1] - dy / L * 28], B, 6); };
   $('fromMe').onclick();
   if (T3) T3.stop = true;
   const me3 = { stop: false }; T3 = me3;
-  (function loop(now) { if (me3.stop) return; if (anim) anim(now); if (me) meDot.position.copy(P3(P.xy(me))).add(new THREE.Vector3(0, 1.4, 0)); ren.render(scene, cam); requestAnimationFrame(loop); })(performance.now());
+  const fp = flagGeo.attributes.position, fx0 = Float32Array.from(fp.array);
+  (function loop(now) { if (me3.stop) return; if (anim) anim(now);
+    for (let k = 0; k < fp.count; k++) { const x = fx0[k * 3]; fp.setZ(k, Math.sin(now / 260 + x * 7) * 0.07 * x); } fp.needsUpdate = true;
+    if (me !== lastMe) { lastMe = me; updateMe(); }
+    ren.render(scene, cam); requestAnimationFrame(loop); })(performance.now());
 }
 $('view3d').onclick = () => { if ($('box3d').style.display === 'none') open3d(); else { $('box3d').style.display = 'none'; if (T3) T3.stop = true; } };
 
 $('hi').value = store.get('hi', 18);
 $('course').innerHTML = COURSES.map((c, i) => `<option value="${i}">${c.name}</option>`).join('');
 renderClubs(); loadCourse(0);
+$('photo').textContent = photoOn ? 'Map' : 'Photo';
+startGps(true);   // show the real position straight away (the phone asks for permission once)
 </script>
 </body>
 </html>

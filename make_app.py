@@ -15,6 +15,18 @@ def r6(p):
     return [round(p[0], 6), round(p[1], 6)]
 
 
+def env_xy(course_dir, P):
+    """Surroundings for the 3D view as flat [x, y, x, y, ...] lists in whole metres."""
+    fn = os.path.join(course_dir, "env.json")
+    if not os.path.exists(fn):
+        return None
+    e = json.load(open(fn))
+    flat = lambda pts: [round(v) for p in pts for v in P.xy(*p)]
+    out = {k: [flat(l) for l in e[k]] for k in ("woods", "rows", "paths", "buildings")}
+    out["trees"] = flat(e["trees"])
+    return out
+
+
 def pack(course_dir):
     c = json.load(open(os.path.join(course_dir, "course.json")))
     P = og.Proj(*c["center"])
@@ -48,6 +60,7 @@ def pack(course_dir):
                         for g in c.get("unassigned_greens", [])] if any(not h["green"] for h in c["holes"]) else [],
         "license": "Map data © OpenStreetMap contributors (ODbL)",
         "note": c.get("note", ""),
+        "env": env_xy(course_dir, P),
         "terrain": json.load(open(os.path.join(course_dir, "terrain.json")))
                    if os.path.exists(os.path.join(course_dir, "terrain.json")) else None,
     }

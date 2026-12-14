@@ -18,9 +18,12 @@ targets:
     type: application
     platform: iOS
     sources:
-      - GolfPhone
-    resources:
-      - GolfPhone/web
+      - path: GolfPhone
+        excludes:
+          - web
+      - path: GolfPhone/web
+        type: folder
+        buildPhase: resources
     dependencies:
       - target: GolfWatch
     info:

@@ -48,13 +48,18 @@ struct WebAppView: UIViewRepresentable {
             if cmd == "start" {
                 UIApplication.shared.isIdleTimerDisabled = true   // keep the screen on during a round
                 lm.requestWhenInUseAuthorization(); lm.startUpdatingLocation()
+                if let l = lm.location { send(l) }   // give the page a fix right away
             } else if cmd == "stop" {
                 UIApplication.shared.isIdleTimerDisabled = false
                 lm.stopUpdatingLocation()
             }
         }
         func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) {
-            guard let l = locs.last, l.horizontalAccuracy >= 0 else { return }
+            guard let l = locs.last else { return }
+            send(l)
+        }
+        private func send(_ l: CLLocation) {
+            guard l.horizontalAccuracy >= 0 else { return }
             let js = String(format: "window.__golfFix && window.__golfFix({coords:{latitude:%.7f,longitude:%.7f,accuracy:%.1f,heading:%@,speed:%@,altitude:%.1f},timestamp:%.0f})",
                             l.coordinate.latitude, l.coordinate.longitude, l.horizontalAccuracy,
                             l.course >= 0 ? String(format: "%.0f", l.course) : "null",
@@ -63,6 +68,7 @@ struct WebAppView: UIViewRepresentable {
             web?.evaluateJavaScript(js)
         }
         func locationManager(_ m: CLLocationManager, didFailWithError e: Error) {
+            if (e as? CLError)?.code == .locationUnknown { return }   // temporary, Core Location keeps trying
             web?.evaluateJavaScript("window.__golfErr && window.__golfErr(2, 'No GPS signal')")
         }
         func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {

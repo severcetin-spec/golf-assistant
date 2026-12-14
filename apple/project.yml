@@ -30,6 +30,8 @@ targets:
       path: GolfPhone/Info.plist
       properties:
         CFBundleDisplayName: Golf Assistant
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSLocationWhenInUseUsageDescription: Your position on the course gives the distance to the green and finds the hole you are on.
@@ -50,6 +52,8 @@ targets:
       path: GolfWatch/Info.plist
       properties:
         CFBundleDisplayName: Golf
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
         WKApplication: true
         WKCompanionAppBundleIdentifier: $(APP_ID_PREFIX)
         WKRunsIndependentlyOfCompanionApp: true

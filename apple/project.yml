@@ -9,7 +9,7 @@ settings:
   base:
     # Change to your own reverse-domain prefix if this one is taken in App Store Connect.
     APP_ID_PREFIX: com.maxmarine.golfassistant
-    MARKETING_VERSION: "0.1"
+    MARKETING_VERSION: "1.0"   # must stay >= the last TestFlight version (1.0) or TestFlight hides the build
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
     CODE_SIGN_STYLE: Automatic

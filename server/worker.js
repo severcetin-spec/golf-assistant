@@ -3,10 +3,15 @@
 // The Anthropic API key stays here (a Worker secret), never in the app.
 // Secrets: ANTHROPIC_API_KEY, APP_TOKEN (the same value as GolfCoachToken in the app's Info.plist).
 
+import PRIVACY from '../docs/privacy.html';   // bundled as text by wrangler; served at /privacy
+
 const MODELS = { quick: 'claude-haiku-5-5', default: 'claude-sonnet-5-5' };
 
 export default {
   async fetch(req, env) {
+    const path = new URL(req.url).pathname.replace(/\/+$/, '');
+    if (req.method === 'GET' && (path === '/privacy' || path === '/privacy.html'))
+      return new Response(PRIVACY, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
     if (req.method !== 'POST') return new Response('Golf coach server', { status: 200 });
     if (env.APP_TOKEN && req.headers.get('X-Golf-Token') !== env.APP_TOKEN) return json({ error: 'forbidden' }, 403);
     let body;

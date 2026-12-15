@@ -7,7 +7,7 @@ struct SettingsView: View {
     @AppStorage("onboarded") private var onboarded = true
     @State private var hi: Double = 18
 
-    private let privacyURL = URL(string: "https://severcetin-spec.github.io/golf-assistant/privacy.html")!
+    private let privacyURL = URL(string: "https://golf-coach.maxmarine.workers.dev/privacy")!
 
     var body: some View {
         NavigationStack {

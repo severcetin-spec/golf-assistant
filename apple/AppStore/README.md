@@ -1,7 +1,7 @@
 # App Store submission kit
 
 ## Before submitting
-1. Host `docs/privacy.html` at a public address and put that address in App Store Connect (App Privacy > Privacy Policy URL) and in `SettingsView.swift` (`privacyURL`). GitHub Pages needs a public repository or a paid GitHub plan; any static host works.
+1. Privacy policy URL: https://golf-coach.maxmarine.workers.dev/privacy (the coach Worker serves `docs/privacy.html`; redeploy the Worker after editing it). Put it in App Store Connect (App Privacy > Privacy Policy URL); the app's Settings already links to it.
 2. App Privacy answers ("nutrition label"):
    - Data used to track you: none.
    - Data linked to you: none.

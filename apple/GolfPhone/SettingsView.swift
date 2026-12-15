@@ -39,17 +39,29 @@ struct SettingsView: View {
                     } label: { LabeledContent("App language", value: AppModel.language == "fr" ? "Français" : "English") }
                 }
 
-                Section("About") {
+                Section {
                     Link("Privacy policy", destination: privacyURL)
                     Button("Show the welcome screens again") { onboarded = false }
-                    LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
                     Text("Map data © OpenStreetMap contributors (ODbL). Aerial photos © IGN. Weather from Open-Meteo.")
                         .font(.footnote).foregroundStyle(.secondary)
+                } header: { Text("About") } footer: {
+                    Text(versionLine)
+                        .font(.footnote).monospacedDigit()
+                        .frame(maxWidth: .infinity).padding(.top, 12)
+                        .textSelection(.enabled)
                 }
             }
             .navigationTitle("Settings")
             .onAppear { hi = model.handicap }
         }
+    }
+
+    /// "Version 1.0 (build 202612151930)", shown at the bottom of Settings.
+    private var versionLine: String {
+        let info = Bundle.main.infoDictionary ?? [:]
+        let v = info["CFBundleShortVersionString"] as? String ?? "?"
+        let b = info["CFBundleVersion"] as? String ?? "?"
+        return String(localized: "Version \(v) (build \(b))")
     }
 
     private var watchStatus: String {

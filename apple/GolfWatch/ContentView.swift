@@ -94,6 +94,8 @@ struct ScoreView: View {
                     Text("♥ \(Int(workout.heartRate)) · \(Int(workout.calories)) kcal").font(.caption2).foregroundStyle(.red)
                 }
                 Button("Finish round") { confirmFinish = true }.font(.footnote).tint(.orange)
+                Text(verbatim: "v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"))")
+                    .font(.system(size: 10)).foregroundStyle(.secondary).padding(.top, 4)
             } }
             .confirmationDialog("Finish this round and send it to your iPhone?", isPresented: $confirmFinish) {
                 Button("Finish round") { store.finishRound() }

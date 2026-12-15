@@ -53,3 +53,5 @@
 "The right club for your own distances" = "Le bon club selon vos distances";
 "Distance to the front, middle and back of every green" = "Distance à l’avant, au milieu et au fond de chaque green";
 "A coach after every hole and round" = "Un coach après chaque trou et chaque partie";
+
+"Version %@ (build %@)" = "Version %@ (build %@)";

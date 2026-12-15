@@ -4,6 +4,7 @@ import CoreLocation
 struct ContentView: View {
     @StateObject private var gps = LocationManager()
     @StateObject private var store = RoundStore()
+    @StateObject private var workout = WorkoutManager()
 
     var body: some View {
         NavigationStack {
@@ -12,7 +13,7 @@ struct ContentView: View {
             } else {
                 TabView {
                     DistanceView(store: store, gps: gps)
-                    ScoreView(store: store)
+                    ScoreView(store: store, workout: workout)
                     ShotView(store: store, gps: gps)
                     CoursePicker(store: store, gps: gps)
                 }
@@ -21,6 +22,8 @@ struct ContentView: View {
         }
         .onAppear { gps.start() }
         .onChange(of: gps.location) { _, l in if let l { store.update(with: l) } }
+        // a golf workout keeps GPS running with the wrist down and saves the round to Apple Health
+        .onChange(of: store.course) { _, c in if c != nil { workout.start() } else { workout.finish() } }
     }
 }
 
@@ -46,9 +49,9 @@ struct DistanceView: View {
                     Spacer()
                     Label("\(Int(b.rounded()))", systemImage: "arrow.up").font(.title3)
                 }
-                Text(Clubs.suggest(c, table: store.clubTable)).font(.headline).foregroundStyle(.green)
+                Text(LocalizedStringKey(Clubs.suggest(c, table: store.clubTable))).font(.headline).foregroundStyle(.green)
                 if gps.location == nil {
-                    Text(gps.denied ? "Location is off" : "From the tee (no GPS yet)").font(.footnote).foregroundStyle(.orange)
+                    Text(gps.denied ? LocalizedStringKey("Location is off") : LocalizedStringKey("From the tee (no GPS yet)")).font(.footnote).foregroundStyle(.orange)
                 } else if let hz = nextHazard(h, here) {
                     Text(hz).font(.footnote).foregroundStyle(.secondary)
                 }
@@ -69,22 +72,34 @@ struct DistanceView: View {
         let list = h.hz.map { ($0.t, here.distance(from: Hole.loc($0.p)), Hole.loc($0.p).distance(from: Hole.loc(h.c))) }
             .filter { $0.1 > 10 && $0.2 < toGreen }.sorted { $0.1 < $1.1 }
         guard let z = list.first else { return nil }
-        return "\(z.0 == "bunker" ? "Bunker" : "Water") \(Int(z.1.rounded())) m"
+        return z.0 == "bunker" ? String(localized: "Bunker \(Int(z.1.rounded())) m") : String(localized: "Water \(Int(z.1.rounded())) m")
     }
 }
 
 struct ScoreView: View {
     @ObservedObject var store: RoundStore
+    @ObservedObject var workout: WorkoutManager
+    @State private var confirmFinish = false
     var body: some View {
         if let h = store.hole {
             let s = store.score(for: h)
-            VStack(spacing: 6) {
+            ScrollView { VStack(spacing: 6) {
                 Text("Hole \(h.n) score").font(.headline)
                 Stepper("Strokes \(s.strokes)", value: Binding(get: { s.strokes }, set: { v in var n = s; n.strokes = max(1, v); n.putts = min(n.putts, n.strokes); store.setScore(n, for: h) }), in: 1...15)
                 Stepper("Putts \(s.putts)", value: Binding(get: { s.putts }, set: { v in var n = s; n.putts = max(0, min(v, s.strokes)); store.setScore(n, for: h) }), in: 0...8)
                 if let p = store.stableford(h) { Text("\(p) Stableford pts").foregroundStyle(.green) }
                 let total = store.round?.scores.values.reduce(0) { $0 + $1.strokes } ?? 0
                 Text("Round: \(total) strokes").font(.footnote).foregroundStyle(.secondary)
+                if workout.running {
+                    Text("♥ \(Int(workout.heartRate)) · \(Int(workout.calories)) kcal").font(.caption2).foregroundStyle(.red)
+                }
+                Button("Finish round") { confirmFinish = true }.font(.footnote).tint(.orange)
+                Text(verbatim: "v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"))")
+                    .font(.system(size: 10)).foregroundStyle(.secondary).padding(.top, 4)
+            } }
+            .confirmationDialog("Finish this round and send it to your iPhone?", isPresented: $confirmFinish) {
+                Button("Finish round") { store.finishRound() }
+                Button("Cancel", role: .cancel) {}
             }
         }
     }
@@ -97,7 +112,7 @@ struct ShotView: View {
     var body: some View {
         VStack(spacing: 6) {
             Text("Mark your ball").font(.headline)
-            Picker("Club", selection: $club) { ForEach(Clubs.names.indices, id: \.self) { Text(Clubs.names[$0]).tag($0) } }.frame(height: 50)
+            Picker("Club", selection: $club) { ForEach(Clubs.names.indices, id: \.self) { Text(LocalizedStringKey(Clubs.names[$0])).tag($0) } }.frame(height: 50)
             Button("Mark here") { if let l = gps.location { store.markShot(club: club, at: l) } }
                 .buttonStyle(.borderedProminent).tint(.green).disabled(gps.location == nil)
             if let h = store.hole { Text("\(store.score(for: h).shots.count) shots marked on this hole").font(.footnote).foregroundStyle(.secondary) }

@@ -1,0 +1,3 @@
+/* English is the development language; the keys are the English text. */
+
+"Version %@ (build %@)" = "Version %@ (build %@)";

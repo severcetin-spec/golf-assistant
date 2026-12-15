@@ -1,6 +1,7 @@
 name: GolfAssistant
 options:
   bundleIdPrefix: com.golfassistant
+  developmentLanguage: en
   deploymentTarget:
     iOS: "17.0"
     watchOS: "10.0"
@@ -8,11 +9,12 @@ settings:
   base:
     # Change to your own reverse-domain prefix if this one is taken in App Store Connect.
     APP_ID_PREFIX: com.maxmarine.golfassistant
-    MARKETING_VERSION: "0.1"
+    MARKETING_VERSION: "1.0"   # must stay >= the last TestFlight version (1.0) or TestFlight hides the build
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: D555D43GRB
+    GOLF_COACH_TOKEN: ""
 targets:
   GolfPhone:
     type: application
@@ -36,6 +38,15 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSLocationWhenInUseUsageDescription: Your position on the course gives the distance to the green and finds the hole you are on.
         ITSAppUsesNonExemptEncryption: false
+        CFBundleLocalizations: [en, fr]
+        # Address of the AI coach server (see server/README.md). Empty: the built-in coach rules are used.
+        GolfCoachURL: https://golf-coach.maxmarine.workers.dev
+        # The access code is not kept in git: pass GOLF_COACH_TOKEN=... to xcodebuild (from server/.env on the Mac).
+        GolfCoachToken: $(GOLF_COACH_TOKEN)
+    entitlements:
+      path: GolfPhone/GolfPhone.entitlements
+      properties:
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID_PREFIX)
@@ -58,7 +69,16 @@ targets:
         WKCompanionAppBundleIdentifier: $(APP_ID_PREFIX)
         WKRunsIndependentlyOfCompanionApp: true
         NSLocationWhenInUseUsageDescription: Your position on the course gives the distance to the green.
+        NSHealthShareUsageDescription: Shows your heart rate and calories during a round.
+        NSHealthUpdateUsageDescription: Saves each round as a golf workout in Apple Health.
+        WKBackgroundModes: [workout-processing]
         ITSAppUsesNonExemptEncryption: false
+        CFBundleLocalizations: [en, fr]
+    entitlements:
+      path: GolfWatch/GolfWatch.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID_PREFIX).watchkitapp

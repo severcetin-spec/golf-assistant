@@ -1,0 +1,15 @@
+[Unit]
+Description=Golf Assistant AI coach server
+After=network-online.target
+
+[Service]
+EnvironmentFile=/etc/golf-coach.env
+ExecStart=/usr/bin/node /opt/golf-coach/server.mjs
+Restart=always
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

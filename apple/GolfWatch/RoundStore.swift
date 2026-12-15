@@ -4,26 +4,48 @@ import WatchKit
 
 struct HoleScore: Codable { var strokes: Int; var putts: Int; var shots: [Shot] = [] }
 struct Shot: Codable { var club: Int; var lat: Double; var lon: Double }
-struct Round: Codable { var id = UUID(); var course: String; var date = Date(); var scores: [Int: HoleScore] = [:] }
+struct Round: Codable { var id = UUID(); var course: String; var date = Date(); var scores: [Int: HoleScore] = [:]; var done: Bool? = nil }
 
 @MainActor
 final class RoundStore: ObservableObject {
     @Published var course: Course?
-    @Published var holeIndex = 0 { didSet { if oldValue != holeIndex { WKInterfaceDevice.current().play(.click) } } }
+    @Published var holeIndex = 0 {
+        didSet { if oldValue != holeIndex { WKInterfaceDevice.current().play(.click); sendToPhone() } }
+    }
     @Published var round: Round?
     @Published var handicap: Double = UserDefaults.standard.object(forKey: "handicap") as? Double ?? 18 {
         didSet { UserDefaults.standard.set(handicap, forKey: "handicap") }
     }
     @Published var history: [Round] = []
+    /// Club distances from the iPhone app (the player's own or learned from shots there).
+    @Published var phoneClubs: [Double]? = UserDefaults.standard.array(forKey: "phoneClubs") as? [Double] {
+        didSet { UserDefaults.standard.set(phoneClubs, forKey: "phoneClubs") }
+    }
     private var autoPicked = false
 
-    init() { load() }
+    init() {
+        load()
+        WatchLink.shared.onContext = { [weak self] hi, clubs in
+            guard let self else { return }
+            if let hi { self.handicap = hi }
+            if let clubs, clubs.count == Clubs.names.count { self.phoneClubs = clubs }
+        }
+        WatchLink.shared.activate()
+    }
 
     var hole: Hole? { guard let c = course, c.holes.indices.contains(holeIndex) else { return nil }; return c.holes[holeIndex] }
 
     func choose(_ c: Course) {
         course = c; holeIndex = 0
-        round = history.last(where: { $0.course == c.name && Calendar.current.isDateInToday($0.date) }) ?? Round(course: c.name)
+        round = history.last(where: { $0.course == c.name && Calendar.current.isDateInToday($0.date) && $0.done != true }) ?? Round(course: c.name)
+    }
+
+    /// Ends the round: saves it, sends it to the iPhone and goes back to the course list.
+    func finishRound() {
+        guard round != nil else { return }
+        round?.done = true
+        save(); sendToPhone()
+        round = nil; course = nil; holeIndex = 0
     }
 
     /// First GPS fix: open the course and the hole the player is on. Later: move to the next hole on its tee.
@@ -80,7 +102,7 @@ final class RoundStore: ObservableObject {
 
     /// Club table: defaults for the handicap, replaced by the player's measured shots (3 or more per club).
     var clubTable: [Double] {
-        var t = Clubs.defaults(handicap: handicap)
+        var t = phoneClubs ?? Clubs.defaults(handicap: handicap)
         var by: [Int: [Double]] = [:]
         for r in history + (round.map { [$0] } ?? []) {
             for (_, s) in r.scores where s.shots.count > 1 {
@@ -102,6 +124,35 @@ final class RoundStore: ObservableObject {
         history.removeAll { $0.id == r.id }; history.append(r)
         if let d = try? JSONEncoder().encode(history) { try? d.write(to: url) }
     }
+    // MARK: iPhone sync
+    /// Sends the current round to the iPhone app, in the iPhone app's own round format.
+    func sendToPhone() {
+        guard let r = round ?? history.last, !r.scores.isEmpty else { return }
+        WatchLink.shared.send(card: webCard(r))
+    }
+    func webCard(_ r: Round) -> [String: Any] {
+        let c = CourseData.all.first { $0.name == r.course }
+        let tee = c?.tees.first
+        var holes: [String: Any] = [:]
+        for (n, s) in r.scores {
+            let h = c?.holes.first { $0.n == n }
+            var e: [String: Any] = ["strokes": s.strokes, "putts": s.putts, "pen": 0, "sand": 0, "saved": true,
+                                    "shots": s.shots.map { ["c": $0.club, "ll": [$0.lat, $0.lon]] as [String: Any] }]
+            if let h {
+                e["par"] = h.par
+                if let si = h.si { e["si"] = si }
+                if let st = strokesReceived(h) { e["st"] = st }
+            }
+            holes[String(n)] = e
+        }
+        let f = DateFormatter(); f.dateStyle = .short; f.timeStyle = .none
+        var card: [String: Any] = ["id": Int(r.date.timeIntervalSince1970 * 1000), "watchId": r.id.uuidString, "source": "watch",
+                                   "course": r.course, "round": "18 holes", "hi": handicap, "date": f.string(from: r.date),
+                                   "holes": holes, "done": r.done == true]
+        if let tee { card["tee"] = tee.name; if let cr = tee.cr { card["cr"] = cr }; if let sl = tee.slope { card["slope"] = sl } }
+        return card
+    }
+
     private func load() {
         if let d = try? Data(contentsOf: url), let h = try? JSONDecoder().decode([Round].self, from: d) { history = h }
     }

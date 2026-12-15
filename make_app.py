@@ -48,8 +48,20 @@ def fill_scorecard(c):
         c["note"] = (c.get("note") or "") + " Pars, stroke indexes and tee slopes from the GolfPass scorecard; check them against the club's card."
 
 
+def add_blank_holes(c):
+    """Courses whose holes are not in the map data still get 18 empty holes, so the
+    player can set each green up on the course ("I'm on this green") or on the map."""
+    if c["holes"]:
+        return
+    c["holes"] = [{"number": n, "par": None, "stroke_index": None, "green": None, "tees": []} for n in range(1, 19)]
+    c["round_options"] = ["18 holes", "Front 9", "Back 9"]
+    c["note"] = ((c.get("note") or "") + " The holes of this course are not in the map data yet: set each green up by"
+                 " standing on it and tapping \"I'm on this green\". If it is a 9-hole course, choose Front 9.").strip()
+
+
 def pack(course_dir):
     c = json.load(open(os.path.join(course_dir, "course.json")))
+    add_blank_holes(c)
     fill_scorecard(c)
     P = og.Proj(*c["center"])
     hazards = [f for f in c["features"] if f["type"] in

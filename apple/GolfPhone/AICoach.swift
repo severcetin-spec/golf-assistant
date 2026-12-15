@@ -17,6 +17,9 @@ enum AICoach {
         var req = URLRequest(url: url, timeoutInterval: 40)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let token = Bundle.main.object(forInfoDictionaryKey: "GolfCoachToken") as? String, !token.isEmpty {
+            req.setValue(token, forHTTPHeaderField: "X-Golf-Token")
+        }
         req.httpBody = try? JSONSerialization.data(withJSONObject: ["prompt": prompt, "tier": tier ?? "default",
                                                                     "lang": AppModel.language])
         do {

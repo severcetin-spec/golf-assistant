@@ -1,0 +1,3 @@
+"NSLocationWhenInUseUsageDescription" = "Votre position sur le parcours donne la distance au green.";
+"NSHealthShareUsageDescription" = "Affiche votre fréquence cardiaque et vos calories pendant la partie.";
+"NSHealthUpdateUsageDescription" = "Enregistre chaque partie comme entraînement de golf dans Santé.";

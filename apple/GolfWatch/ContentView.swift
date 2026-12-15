@@ -49,9 +49,9 @@ struct DistanceView: View {
                     Spacer()
                     Label("\(Int(b.rounded()))", systemImage: "arrow.up").font(.title3)
                 }
-                Text(Clubs.suggest(c, table: store.clubTable)).font(.headline).foregroundStyle(.green)
+                Text(LocalizedStringKey(Clubs.suggest(c, table: store.clubTable))).font(.headline).foregroundStyle(.green)
                 if gps.location == nil {
-                    Text(gps.denied ? "Location is off" : "From the tee (no GPS yet)").font(.footnote).foregroundStyle(.orange)
+                    Text(gps.denied ? LocalizedStringKey("Location is off") : LocalizedStringKey("From the tee (no GPS yet)")).font(.footnote).foregroundStyle(.orange)
                 } else if let hz = nextHazard(h, here) {
                     Text(hz).font(.footnote).foregroundStyle(.secondary)
                 }
@@ -72,7 +72,7 @@ struct DistanceView: View {
         let list = h.hz.map { ($0.t, here.distance(from: Hole.loc($0.p)), Hole.loc($0.p).distance(from: Hole.loc(h.c))) }
             .filter { $0.1 > 10 && $0.2 < toGreen }.sorted { $0.1 < $1.1 }
         guard let z = list.first else { return nil }
-        return "\(z.0 == "bunker" ? "Bunker" : "Water") \(Int(z.1.rounded())) m"
+        return z.0 == "bunker" ? String(localized: "Bunker \(Int(z.1.rounded())) m") : String(localized: "Water \(Int(z.1.rounded())) m")
     }
 }
 
@@ -110,7 +110,7 @@ struct ShotView: View {
     var body: some View {
         VStack(spacing: 6) {
             Text("Mark your ball").font(.headline)
-            Picker("Club", selection: $club) { ForEach(Clubs.names.indices, id: \.self) { Text(Clubs.names[$0]).tag($0) } }.frame(height: 50)
+            Picker("Club", selection: $club) { ForEach(Clubs.names.indices, id: \.self) { Text(LocalizedStringKey(Clubs.names[$0])).tag($0) } }.frame(height: 50)
             Button("Mark here") { if let l = gps.location { store.markShot(club: club, at: l) } }
                 .buttonStyle(.borderedProminent).tint(.green).disabled(gps.location == nil)
             if let h = store.hole { Text("\(store.score(for: h).shots.count) shots marked on this hole").font(.footnote).foregroundStyle(.secondary) }

@@ -25,7 +25,7 @@ struct OnboardingView: View {
             Button {
                 if page < 2 { withAnimation { page += 1 } } else { finish() }
             } label: {
-                Text(page < 2 ? "Continue" : "Start playing").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
+                Text(page < 2 ? LocalizedStringKey("Continue") : LocalizedStringKey("Start playing")).font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
             }
             .buttonStyle(.borderedProminent)
             .tint(Color(red: 0.35, green: 0.82, blue: 0.48))

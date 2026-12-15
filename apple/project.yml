@@ -40,6 +40,7 @@ targets:
         CFBundleLocalizations: [en, fr]
         # Address of the AI coach server (see server/README.md). Empty: the built-in coach rules are used.
         GolfCoachURL: ""
+        GolfCoachToken: ""
     entitlements:
       path: GolfPhone/GolfPhone.entitlements
       properties:

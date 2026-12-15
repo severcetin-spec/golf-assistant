@@ -110,7 +110,7 @@
 </head>
 <body>
 <header>
-  <h1>Golf assistant — prototype</h1>
+  <h1 style="display:flex;justify-content:space-between;align-items:center">Golf Assistant AI <button id="langBtn" class="mini" style="display:none">FR</button></h1>
   <div class="sub">Course data from OpenStreetMap. Tap the map to set where you are, or use GPS on the course.</div>
 </header>
 
@@ -156,6 +156,11 @@
   <div class="hz" id="hazards"></div>
 </div>
 
+<div class="card" id="walkCard" style="display:none">
+  <div class="note" id="walkNote"></div>
+  <div class="row" style="margin-top:6px"><button id="onGreen" class="primary">I'm on this green</button><button id="onTee">I'm on this tee</button></div>
+</div>
+
 <div class="card" id="scorecard">
   <div class="holebar"><b id="scTitle">Your score</b><span class="sub" id="scNet"></span></div>
   <div class="grid">
@@ -179,6 +184,7 @@
   <div class="row" style="margin-top:10px">
     <button id="review" class="primary">Finish round &amp; review</button>
     <button id="newRound">Start new round</button>
+    <button id="shareRound">Share scorecard</button>
   </div>
   <div class="coach" id="roundCoach"></div>
 </div>
@@ -195,7 +201,7 @@
     <div class="row" style="margin-top:6px"><button id="expBtn">Export archive</button><label style="margin:0"><span class="pill" style="padding:8px 10px">Import archive</span><input id="impFile" type="file" accept=".json,application/json" style="display:none"></label></div></details>
 </div>
 
-<div class="card">
+<div class="card" id="watchCard">
   <div class="sub" style="text-align:center">Apple Watch view</div>
   <div class="watch" id="watch"></div>
 </div>
@@ -227,8 +233,145 @@ const R = 6371008.8;
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem('golfproto:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('golfproto:' + k, JSON.stringify(v)); } catch (e) {} }
+  set(k, v) { try { const s = JSON.stringify(v); localStorage.setItem('golfproto:' + k, s); nativePost('golfStore', { k: 'golfproto:' + k, v: v == null ? null : s }); } catch (e) {} }
 };
+// iPhone app: messages to the native side (no-op in a browser)
+function nativePost(name, body) { try { window.webkit.messageHandlers[name].postMessage(body); } catch (e) {} }
+// ---------- French: the page is written in English and translated on screen, phrase by phrase
+const LANG = window.__golfLang || store.get('lang', (navigator.language || 'en').slice(0, 2) === 'fr' ? 'fr' : 'en');
+const FR_EXACT = {
+  'Course': 'Parcours', 'Tee': 'Départ', 'Handicap index': 'Index', 'How many holes?': 'Combien de trous ?', '18 holes': '18 trous',
+  'Front 9': 'Aller (1–9)', 'Back 9': 'Retour (10–18)', 'Map': 'Plan', 'Photo': 'Photo', 'Fly the hole': 'Survoler le trou', 'From me': 'Depuis moi',
+  'Green': 'Green', 'Use my GPS': 'Utiliser mon GPS', 'Lay-up target': 'Cible de lay-up', 'Clear target': 'Effacer la cible', 'Tap the map…': 'Touchez le plan…',
+  'Put me on the tee': 'Me placer au départ', 'Undo green': 'Annuler le green', 'Flag today': 'Drapeau du jour', 'Front': 'Avant', 'Middle': 'Milieu', 'Back': 'Fond',
+  "I'm on this green": 'Je suis sur ce green', "I'm on this tee": 'Je suis sur ce départ', 'Strokes': 'Coups', 'Putts': 'Putts', 'Penalties': 'Pénalités',
+  'Bunker shots': 'Coups de bunker', 'Tee shot': 'Coup de départ', 'Fairway': 'Fairway', 'Left': 'Gauche', 'Right': 'Droite', 'Short': 'Court',
+  'Driver': 'Driver', '3 wood': 'Bois 3', '5 wood': 'Bois 5', 'Hybrid': 'Hybride', '5 iron': 'Fer 5', '6 iron': 'Fer 6', '7 iron': 'Fer 7', '8 iron': 'Fer 8', '9 iron': 'Fer 9',
+  'Mark ball here': 'Balle ici', 'Undo': 'Annuler', 'Save hole & get tips': 'Valider le trou et conseils', 'This round': 'Cette partie', 'no holes saved yet': 'aucun trou validé',
+  'Finish round & review': 'Terminer et analyser', 'Start new round': 'Nouvelle partie', 'Share scorecard': 'Partager la carte', 'My games & progress': 'Mes parties et progrès',
+  'saved on this phone': 'enregistré sur ce téléphone', 'Goal handicap': 'Objectif de handicap', 'Progress report': 'Bilan de progrès', 'Practice plan': "Plan d'entraînement",
+  'All my games': 'Toutes mes parties', 'Export archive': 'Exporter', 'Import archive': 'Importer', 'Apple Watch view': 'Vue Apple Watch',
+  'Set up this green on iPhone': 'Réglez ce green sur l’iPhone', 'My club distances (carry, metres)': 'Mes distances de clubs (portée, mètres)',
+  'Reset to defaults for my handicap': 'Valeurs par défaut pour mon handicap', 'Course data': 'Données du parcours', 'Copy my green set-up': 'Copier mes greens',
+  'Save this course for offline use': 'Garder ce parcours hors ligne', 'Edit scorecard (par, stroke index, tee ratings)': 'Modifier la carte (par, handicap des trous, SSS et slope)',
+  'Rating': 'SSS', 'Slope': 'Slope', 'Par': 'Par', 'Add a tee': 'Ajouter un départ', 'Hole': 'Trou', 'Stroke index': 'Handicap du trou', 'Save scorecard': 'Enregistrer la carte',
+  'Back to map data': 'Revenir aux données du plan', 'Tee colour': 'Couleur', 'Off the tee': 'Départ', 'Approach': 'Approche', 'Short game': 'Petit jeu', 'Putting': 'Putting',
+  'Penalties ': 'Pénalités', 'delete': 'supprimer', 'tap again to delete': 'touchez encore pour supprimer', 'Plays like': 'Se joue comme', 'To the flag:': 'Au drapeau :',
+  'AI coach': 'Coach IA', 'Built-in coach': 'Coach intégré', 'AI coach is thinking…': 'Le coach IA réfléchit…', 'Default': 'Par défaut', 'Finding GPS…': 'Recherche GPS…',
+  'Back to my position': 'Revenir à ma position', 'Putts per hole': 'Putts par trou', 'Scorecard copied.': 'Carte copiée.', 'English': 'English', 'Français': 'Français',
+};
+const FR_PHRASES = [
+  [/Course data from OpenStreetMap\. Tap the map to set where you are, or use GPS on the course\./g, 'Données OpenStreetMap. Touchez le plan pour indiquer où vous êtes, ou utilisez le GPS sur le parcours.'],
+  [/Your playing handicap for 18 holes from these tees:/g, 'Votre handicap de jeu pour 18 trous depuis ces départs :'],
+  [/Your playing handicap for front 9 from these tees:/g, 'Votre handicap de jeu pour l’aller depuis ces départs :'],
+  [/Your playing handicap for back 9 from these tees:/g, 'Votre handicap de jeu pour le retour depuis ces départs :'],
+  [/, so your personal target is/g, ', donc votre objectif personnel est'],
+  [/Course rating not known, so this is approximate\./g, 'SSS inconnu, donc approximatif.'],
+  [/Handicap strokes need the tee's slope \(and course rating\)\. Add them from the club's scorecard under "Edit scorecard" below\./g, 'Les coups reçus demandent le slope (et le SSS) du départ. Ajoutez-les depuis la carte du club dans « Modifier la carte » plus bas.'],
+  [/^Hole (\d+) · Par (\d+|\?)$/g, 'Trou $1 · Par $2'], [/^Hole (\d+)$/g, 'Trou $1'], [/Your score on hole (\d+)/g, 'Votre score au trou $1'],
+  [/\bstrokes? \(net (\d+)\)/g, 'coup(s) reçu(s) (net $1)'], [/\bno stroke\b/g, 'pas de coup reçu'], [/\bSI (\d+)/g, 'HCP $1'],
+  [/This hole's green isn't linked in the map data yet\. Tap the yellow circle on hole (\d+)'s green to set it up \(saved on this device\)\. Tap it while standing on the tee with GPS on to record the tee too\./g,
+    'Le green de ce trou n’est pas encore relié dans les données. Touchez le cercle jaune sur le green du trou $1 pour le régler (enregistré sur cet appareil). Faites-le depuis le départ avec le GPS pour enregistrer aussi le départ.'],
+  [/Green set up by you on this device\./g, 'Green réglé par vous sur cet appareil.'],
+  [/Hole (\d+) has no green on the map yet\. On the course, stand in the middle of the green with GPS on and tap “I'm on this green”\. On the tee box, tap “I'm on this tee”\. Saved on this phone\./g,
+    'Le trou $1 n’a pas encore de green sur le plan. Sur le parcours, placez-vous au milieu du green avec le GPS et touchez « Je suis sur ce green ». Sur le départ, touchez « Je suis sur ce départ ». Enregistré sur ce téléphone.'],
+  [/You set this green up\. If it is in the wrong place, stand on the green and tap “I'm on this green” again\./g, 'Vous avez réglé ce green. S’il est mal placé, placez-vous dessus et touchez de nouveau « Je suis sur ce green ».'],
+  [/Waiting for GPS… try again in a few seconds\./g, 'En attente du GPS… réessayez dans quelques secondes.'],
+  [/GPS accuracy is (\d+) m\. Wait a few seconds in the open and try again\./g, 'Précision GPS : $1 m. Attendez quelques secondes à découvert et réessayez.'],
+  [/Tee of hole (\d+) saved\./g, 'Départ du trou $1 enregistré.'], [/Green of hole (\d+) saved\. Distances now work on this hole\./g, 'Green du trou $1 enregistré. Les distances fonctionnent maintenant sur ce trou.'],
+  [/Location permission is off\. Allow location for this page \(Safari: aA › Website Settings › Location\) to see your real position\./g, 'La localisation est désactivée. Autorisez-la pour cette page (Safari : aA › Réglages du site › Position) pour voir votre position réelle.'],
+  [/Location permission is off/g, 'La localisation est désactivée'], [/No GPS signal yet/g, 'Pas encore de signal GPS'], [/No GPS signal/g, 'Pas de signal GPS'],
+  [/Finding your GPS position…/g, 'Recherche de votre position GPS…'], [/GPS live ±(\d+) m/g, 'GPS actif ±$1 m'], [/photo unavailable, drawn map/g, 'photo indisponible, plan dessiné'],
+  [/Flag · middle/g, 'Drapeau · milieu'], [/Flag · front/g, 'Drapeau · avant'], [/Flag · back/g, 'Drapeau · fond'],
+  [/\(flat, no wind effect\)/g, '(à plat, sans effet du vent)'], [/\buphill\b/g, 'montée'], [/\bdownhill\b/g, 'descente'], [/\bheadwind\b/g, 'vent de face'], [/\btailwind\b/g, 'vent arrière'],
+  [/\bm left after\b/g, 'm restants'], [/\(carry (\d+) m, from your shots\)/g, '(portée $1 m, d’après vos coups)'], [/\(carry (\d+) m\)/g, '(portée $1 m)'], [/Chip or putt/g, 'Chip ou putt'],
+  [/^Lay-up:/g, 'Lay-up :'], [/m to your target, then/g, 'm jusqu’à votre cible, puis'], [/m to the flag\./g, 'm jusqu’au drapeau.'], [/^Club:/g, 'Club :'],
+  [/On this line:/g, 'Sur cette ligne :'], [/\bm to reach,/g, 'm pour l’atteindre,'], [/\bm to carry\b/g, 'm pour le passer'], [/\bbunker\b/g, 'bunker'], [/\bwater\b/g, 'eau'],
+  [/Your usual miss zone \(orange oval\) includes:/g, 'Votre zone de dispersion habituelle (ovale orange) touche :'], [/Aim a little right\./g, 'Visez un peu à droite.'],
+  [/Aim a little left\./g, 'Visez un peu à gauche.'], [/Consider a shorter club\./g, 'Pensez à un club plus court.'], [/\b(eau|bunker) left\b/g, '$1 à gauche'], [/\b(eau|bunker) right\b/g, '$1 à droite'],
+  [/Weather:/g, 'Météo :'], [/wind (\d+) km\/h from/g, 'vent $1 km/h du'], [/\(gusts (\d+)\)/g, '(rafales $1)'], [/, last known/g, ', dernière connue'],
+  [/Shot tracking: stand at your ball, pick the club you will hit, tap Mark/g, 'Suivi des coups : placez-vous à votre balle, choisissez le club, touchez « Balle ici »'],
+  [/(-?\+?\d+) vs par/g, '$1 vs par'], [/\bnet (-?\+?\d+)/g, 'net $1'], [/(\d+) pts\b/g, '$1 pts'],
+  [/(\d+) holes · (\d+) strokes/g, '$1 trous · $2 coups'], [/(\d+) Stableford pts/g, '$1 pts Stableford'], [/(\d+) putts\b/g, '$1 putts'], [/\bGIR\b/g, 'GIR'], [/\bfairways\b/g, 'fairways'],
+  [/After 3 rounds on courses with a slope and course rating, the app estimates your Handicap Index\./g, 'Après 3 parties sur des parcours avec slope et SSS, l’application estime votre index.'],
+  [/Handicap Index estimated from your (\d+) scored rounds here:/g, 'Index estimé d’après vos $1 parties :'],
+  [/\(World Handicap System method; your official index is kept by your federation\)\./g, '(méthode du World Handicap System ; votre index officiel est tenu par votre fédération).'],
+  [/No rounds yet\. Save holes during a round and they appear here\./g, 'Pas encore de partie. Validez des trous pendant une partie et elles apparaissent ici.'],
+  [/Score vs par per 18 holes, last (\d+) rounds \(lower is better\)/g, 'Score vs par sur 18 trous, $1 dernières parties (plus bas = mieux)'],
+  [/Estimated strokes gained per 18 holes vs a golfer of handicap (\d+) \(last (\d+) rounds\)\. Positive = better than that golfer\./g, 'Coups gagnés estimés sur 18 trous face à un golfeur de handicap $1 ($2 dernières parties). Positif = mieux que ce golfeur.'],
+  [/Last 5 rounds: (\S+) per 18 holes, previous 5: (\S+) \(better by/g, '5 dernières parties : $1 sur 18 trous, 5 précédentes : $2 (mieux de'],
+  [/Last 5 rounds: (\S+) per 18 holes, previous 5: (\S+) \(worse by/g, '5 dernières parties : $1 sur 18 trous, 5 précédentes : $2 (moins bien de'],
+  [/Defaults depend on your handicap\. Change them to your own; they are saved on this device\./g, 'Les valeurs par défaut dépendent de votre handicap. Mettez les vôtres ; elles sont enregistrées sur cet appareil.'],
+  [/measured (\d+) m \((\d+) shots\), used for advice/g, 'mesuré $1 m ($2 coups), utilisé pour les conseils'],
+  [/: (\d+) holes, (\d+) with green positions from OpenStreetMap\./g, ' : $1 trous, $2 avec la position du green dans OpenStreetMap.'],
+  [/Copy these from the club's printed scorecard\. Course rating and slope per tee are needed for handicap strokes, Stableford and the handicap differential\. Saved on this phone and included in the archive export\./g,
+    'Recopiez-les depuis la carte du club. Le SSS et le slope de chaque départ servent aux coups reçus, au Stableford et au différentiel. Enregistré sur ce téléphone et inclus dans l’export.'],
+  [/The holes of this course are not in the map data yet: set each green up by standing on it and tapping "I'm on this green"\. If it is a 9-hole course, choose Front 9\./g,
+    'Les trous de ce parcours ne sont pas encore dans les données : réglez chaque green en vous plaçant dessus et en touchant « Je suis sur ce green ». Pour un 9 trous, choisissez Aller.'],
+  [/Save at least one hole first\./g, 'Validez d’abord au moins un trou.'], [/Play and save at least one round first\./g, 'Jouez et validez d’abord au moins une partie.'],
+  [/Score differential for handicap:/g, 'Différentiel de score pour le handicap :'], [/Score differential for your handicap:/g, 'Différentiel de score pour votre handicap :'],
+  [/Built-in coach \(AI coach works when the page is opened in Claude\)/g, 'Coach intégré (le coach IA fonctionne quand la page est ouverte dans Claude)'],
+  [/Built-in coach \(AI not available: ([^)]*)\)/g, 'Coach intégré (IA indisponible : $1)'],
+  // built-in coach tips
+  [/Three putts: on long putts aim to finish inside a 1 m circle rather than holing it\. Practise 10 to 15 m lag putts\./g, 'Trois putts : sur les longs putts, visez un cercle de 1 m plutôt que le trou. Entraînez les putts d’approche de 10 à 15 m.'],
+  [/One putt saved you here\. Your short game is paying off; keep it\./g, 'Un seul putt vous a sauvé ici. Votre petit jeu paie, continuez.'],
+  [/(\d+) penalty strokes?: next time take the club that stays short of trouble, even if it leaves a longer approach\./g, '$1 coup(s) de pénalité : la prochaine fois, prenez le club qui reste avant le danger, même si l’approche est plus longue.'],
+  [/Several bunker shots: open the face and hit 3 to 5 cm behind the ball, with a full follow-through\./g, 'Plusieurs coups de bunker : ouvrez la face et frappez 3 à 5 cm derrière la balle, avec un finish complet.'],
+  [/Tee shot missed (left|right)\. On tight holes a hybrid or 5 wood in the fairway often scores better than a driver in the rough\./g, (m, d) => `Départ manqué à ${d === 'left' ? 'gauche' : 'droite'}. Sur les trous étroits, un hybride ou un bois 5 sur le fairway rapporte souvent plus qu’un driver dans le rough.`],
+  [/You missed the green but still made your net par: good scrambling\./g, 'Green manqué mais par net réussi : bon scrambling.'],
+  [/That was (\d+) over your net par\. On this hole, plan for a bogey: play to the fat part of the green and avoid the big number\./g, 'C’était $1 au-dessus de votre par net. Sur ce trou, visez le bogey : jouez le centre du green et évitez le gros score.'],
+  [/Solid hole: at or under your net par\. Same plan on the next tee\./g, 'Bon trou : au par net ou mieux. Même plan au prochain départ.'],
+  [/Note what cost you a stroke here and play it safer next time\./g, 'Notez ce qui vous a coûté un coup ici et jouez plus prudemment la prochaine fois.'],
+  [/(\d+) holes: (\d+) strokes \(([^ ]+) vs par, ([^ ]+) vs your net par\)\./g, '$1 trous : $2 coups ($3 vs par, $4 vs votre par net).'], [/(\d+) holes: (\d+) strokes \(([^ ]+) vs par\)\./g, '$1 trous : $2 coups ($3 vs par).'],
+  [/Putting: (\d+) putts \(([\d.]+) per hole\), (\d+) three-putts?\. Spend 20 minutes on lag putts from 10 to 15 m before your next round\./g, 'Putting : $1 putts ($2 par trou), $3 trois-putts. Passez 20 minutes sur les putts d’approche de 10 à 15 m avant la prochaine partie.'],
+  [/Penalties: (\d+) strokes lost\. Pick targets that keep water and out-of-bounds out of play; a 150 m safe shot beats a 200 m risky one\./g, 'Pénalités : $1 coups perdus. Choisissez des cibles qui écartent l’eau et le hors-limites ; 150 m sûrs valent mieux que 200 m risqués.'],
+  [/Tee shots: (\S+) fairways\. Try a 3 wood or hybrid off the tee on the narrow holes\./g, 'Départs : $1 fairways. Essayez un bois 3 ou un hybride au départ des trous étroits.'],
+  [/Bunkers: (\d+) bunker shots\. A short bunker session \(splash 20 balls\) will save strokes quickly\./g, 'Bunkers : $1 coups de bunker. Une courte séance (20 balles) fera vite gagner des coups.'],
+  [/Your weakest hole type: par (\d) \(([^ ]+) on average\)\./g, 'Votre type de trou le plus faible : par $1 ($2 en moyenne).'],
+  [/Your weekly plan \(3 sessions of about an hour\):/g, 'Votre plan de la semaine (3 séances d’environ une heure) :'],
+  [/Putting \(20 min\): 10 lag putts from 10–15 m to a 1 m circle, then 30 putts from 1–2 m in a circle round the hole\. Finish with 5 in a row from 1\.5 m\./g, 'Putting (20 min) : 10 putts d’approche de 10–15 m vers un cercle de 1 m, puis 30 putts de 1–2 m en cercle autour du trou. Finissez par 5 de suite à 1,5 m.'],
+  [/Short game \(25 min\): 30 chips and pitches from 10–30 m to one target; count how many finish inside 2 m\. Add 10 bunker splashes\./g, 'Petit jeu (25 min) : 30 chips et pitchs de 10–30 m vers une cible ; comptez ceux à moins de 2 m. Ajoutez 10 sorties de bunker.'],
+  [/Approach \(30 min\): with 7 iron and PW hit 10 balls each to a target, aiming for the middle of the green; track how many would be on the green\./g, 'Approche (30 min) : au fer 7 et au PW, 10 balles chacun vers une cible, au milieu du green ; comptez celles qui seraient sur le green.'],
+  [/Tee shots \(20 min\): 15 drives at a 30 m-wide "fairway" between two targets on the range; switch to 3 wood if fewer than half land inside\./g, 'Départs (20 min) : 15 drives dans un « fairway » de 30 m entre deux cibles au practice ; passez au bois 3 si moins de la moitié y tombent.'],
+  [/Course strategy: before each tee shot, name the trouble and pick the club that cannot reach it\. Play one practice round with no driver on tight holes\./g, 'Stratégie : avant chaque départ, nommez le danger et prenez le club qui ne peut pas l’atteindre. Jouez une partie d’entraînement sans driver sur les trous étroits.'],
+  [/\(you are losing about ([\d.]+) strokes here\)/g, '(vous perdez environ $1 coups ici)'], [/\(you are gaining about ([\d.]+) strokes here\)/g, '(vous gagnez environ $1 coups ici)'],
+  [/Each session: 10 min warm-up wedges, then the drills, then 10 balls playing a real hole in your head \(pick club, target, routine\)\./g, 'Chaque séance : 10 min d’échauffement aux wedges, puis les exercices, puis 10 balles en jouant un vrai trou dans votre tête (club, cible, routine).'],
+  [/(\d+) rounds saved\. Your last (\d+) average (\S+) per 18 holes, ([\d.]+) putts per hole, greens in regulation (\d+)%\./g, '$1 parties enregistrées. Vos $2 dernières : $3 en moyenne sur 18 trous, $4 putts par trou, greens en régulation $5 %.'],
+  [/Biggest gap to handicap (\d+): (.+) \(about ([\d.]+) strokes per round\)\. Make that the focus of your practice\./g, 'Plus grand écart avec le handicap $1 : $2 (environ $3 coups par partie). Faites-en la priorité de votre entraînement.'],
+  [/Imported (\d+) rounds\./g, '$1 parties importées.'], [/The file was not saved\./g, 'Le fichier n’a pas été enregistré.'],
+  [/Offline mode works when the app is opened from its own web address \(or installed on the Home Screen\), not inside Claude\./g, 'Le mode hors ligne fonctionne quand l’application est ouverte depuis son adresse web (ou l’écran d’accueil), pas dans Claude.'],
+  [/Saving (\d+) files…/g, 'Enregistrement de $1 fichiers…'], [/Saving for offline: /g, 'Enregistrement hors ligne : '],
+  [/is saved on this phone \((\d+) files\)\. The map, 3D view and your scores work without signal; GPS works offline too\./g, 'est enregistré sur ce téléphone ($1 fichiers). Le plan, la 3D et vos scores fonctionnent sans réseau ; le GPS aussi.'],
+  [/No terrain data for this course yet\./g, 'Pas encore de relief pour ce parcours.'], [/Set up this hole's green first\./g, 'Réglez d’abord le green de ce trou.'],
+  [/Saved: (\d+) tees?, (\d+) holes\./g, 'Enregistré : $1 départ(s), $2 trous.'], [/Back to the map data\./g, 'Retour aux données du plan.'], [/Copy not allowed here/g, 'Copie impossible ici'],
+  [/Drag to turn, pinch or scroll to zoom\./g, 'Glissez pour tourner, pincez pour zoomer.'], [/Height is exaggerated 1\.5× so slopes are easier to see\./g, 'Le relief est exagéré 1,5× pour mieux voir les pentes.'],
+  [/^3D: drag to turn, pinch to zoom\./g, '3D : glissez pour tourner, pincez pour zoomer.'],
+  [/Trees, paths and buildings from OpenStreetMap; ground photo IGN \(France\)\./g, 'Arbres, chemins et bâtiments d’OpenStreetMap ; photo du sol IGN.'],
+  [/Terrain detail is about 10–30 m: big slopes, not green breaks\./g, 'Détail du relief 10–30 m : grandes pentes, pas les pentes du green.'],
+  [/Pars, stroke indexes and tee slopes from the GolfPass scorecard; check them against the club's card\./g, 'Pars, handicaps des trous et slopes d’après GolfPass ; vérifiez-les sur la carte du club.'],
+  [/Map data © OpenStreetMap contributors \(ODbL\)\./g, 'Données © contributeurs OpenStreetMap (ODbL).'],
+  [/The greens are in the map data, but not which hole each belongs to: set each one up once by tapping it\./g, 'Les greens sont dans les données, mais pas leur numéro de trou : réglez chacun une fois en le touchant.'],
+  [/Scorecard from GolfPass, please check it against the club's card\./g, 'Carte de score d’après GolfPass, vérifiez-la avec celle du club.'],
+  // short words last, so the long sentences above match first
+  [/differential/g, 'différentiel'], [/\(in progress\)/g, '(en cours)'], [/\b18 holes\b/g, '18 trous'], [/\bFront 9\b/g, 'Aller'], [/\bBack 9\b/g, 'Retour'],
+];
+function frText(s) {
+  const k = s.trim(); if (FR_EXACT[k]) return s.replace(k, FR_EXACT[k]);
+  let o = s; for (const [re, to] of FR_PHRASES) { re.lastIndex = 0; o = o.replace(re, to); }
+  return o;
+}
+function translateTree(root) {
+  if (LANG !== 'fr' || !root) return;
+  if (root.nodeType === 3) { if (/[A-Za-z]{2}/.test(root.nodeValue)) { const t = frText(root.nodeValue); if (t !== root.nodeValue) root.nodeValue = t; } return; }
+  if (root.nodeType !== 1 || root.nodeName === 'SCRIPT' || root.nodeName === 'STYLE') return;
+  if (root.placeholder) { const t = frText(root.placeholder); if (t !== root.placeholder) root.placeholder = t; }
+  root.childNodes.forEach(translateTree);
+}
+if (LANG === 'fr') {
+  document.documentElement.lang = 'fr';
+  new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') translateTree(m.target); else m.addedNodes.forEach(translateTree); }))
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+}
 
 // ---------- geometry
 function hav(a, b) {
@@ -274,7 +417,7 @@ function suggestClub(d) {
   if (d > c[0] + 10) return `<b>Driver</b> (${Math.round(d - c[0])} m left after)`;
   let best = 0; for (let i = 0; i < c.length; i++) if (c[i] >= d - 4) best = i;
   if (d < c[c.length - 1] - 15) return `<b>Chip or putt</b>`;
-  return `<b>${CLUBS[best]}</b> (carry ${c[best]} m)`;
+  return `<b>${CLUBS[best]}</b> (carry ${c[best]} m${MEAS && MEAS[best] ? ', from your shots' : ''})`;
 }
 
 // ---------- state
@@ -390,7 +533,9 @@ function holeFrame(h) {
            scale: 480 / H };
 }
 function courseFrame() {
-  const pts = C.features.flatMap(f => f.pts).map(P.xy);
+  let pts = C.features.flatMap(f => f.pts).concat((C.free_greens || []).map(g => g.center)).map(P.xy);
+  courseHoles().forEach(h => { if (h.green) pts.push(P.xy(h.green.c)); (h.tees || []).forEach(t => pts.push(P.xy(t.pos))); });
+  if (pts.length < 2) pts = [[-300, -400], [300, 400]];   // nothing mapped yet: a 600 m box round the clubhouse
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
   const x0 = Math.min(...xs) - 20, x1 = Math.max(...xs) + 20, y0 = Math.min(...ys) - 20, y1 = Math.max(...ys) + 20;
   const s = Math.min(360 / (x1 - x0), 480 / (y1 - y0));
@@ -538,7 +683,7 @@ function show() {
     : (h.green.user ? 'Green set up by you on this device.' : '');
   $('unassign').style.display = h.green && h.green.user ? '' : 'none';
   if (!me && h.green) me = gpsNear(h) ? gps.ll : (h.tees && h.tees[0] ? h.tees[0].pos : null);
-  distances(); draw(h); renderScore();
+  distances(); draw(h); renderScore(); renderWalk();
   if ($('box3d').style.display !== 'none' && window.THREE) build3d();
 }
 function distances() {
@@ -674,7 +819,7 @@ $('next').onclick = () => { clearTarget(); idx = (idx + 1) % holes.length; me = 
 $('unassign').onclick = () => { const h = holes[idx]; if (fixes[C.name]) delete fixes[C.name][h.n]; store.set('fixes', fixes); const n = idx; setRound(round); idx = n; show(); };
 $('course').onchange = () => loadCourse(+$('course').value);
 $('tee').onchange = () => { updateHcp(); show(); };
-$('hi').onchange = () => { store.set('hi', +$('hi').value); renderClubs(); updateHcp(); show(); };
+$('hi').onchange = () => { store.set('hi', +$('hi').value); renderClubs(); updateHcp(); show(); sendWatchCtx(); };
 $('addTee').onclick = () => { $('teeEdit').insertAdjacentHTML('beforeend', `<tr><td><input data-t="${$('teeEdit').querySelectorAll('tr').length - 1}" data-f="name" placeholder="Tee colour" style="width:90px"></td><td><input data-t="${$('teeEdit').querySelectorAll('tr').length - 1}" data-f="course_rating" type="number" step="0.1" placeholder="Rating" style="width:72px"></td><td><input data-t="${$('teeEdit').querySelectorAll('tr').length - 1}" data-f="slope" type="number" placeholder="Slope" style="width:64px"></td><td><input data-t="${$('teeEdit').querySelectorAll('tr').length - 1}" data-f="par" type="number" placeholder="Par" style="width:56px"></td></tr>`); };
 $('saveSc').onclick = () => {
   const tees = {}, hs = {};
@@ -696,8 +841,8 @@ function renderClubs() {
   MEAS = measured();
   $('clubs').innerHTML = CLUBS.map((n, i) => `<tr><td>${n}</td><td><input type="number" data-i="${i}" value="${c[i]}"></td><td class="note">${MEAS[i] ? `measured ${MEAS[i].d} m (${MEAS[i].n} shots), used for advice` : ''}</td></tr>`).join('') +
     `<tr><td colspan="2"><button id="resetClubs">Reset to defaults for my handicap</button></td></tr>`;
-  $('clubs').querySelectorAll('input').forEach(inp => inp.onchange = () => { const v = carries(); v[+inp.dataset.i] = +inp.value; store.set('carry', v); distances(); });
-  $('resetClubs').onclick = () => { store.set('carry', null); renderClubs(); distances(); };
+  $('clubs').querySelectorAll('input').forEach(inp => inp.onchange = () => { const v = carries(); v[+inp.dataset.i] = +inp.value; store.set('carry', v); distances(); sendWatchCtx(); });
+  $('resetClubs').onclick = () => { store.set('carry', null); renderClubs(); distances(); sendWatchCtx(); };
 }
 
 
@@ -793,7 +938,20 @@ function ruleTipsRound(r) {
 }
 let samplerP = null;
 function sampler() { if (!samplerP) samplerP = (window.claude && window.claude.use) ? window.claude.use('sample').catch(() => null) : Promise.resolve(null); return samplerP; }
+// AI coach in the iPhone app: the native side asks the coach server and answers through __golfAIReply
+const aiWait = {};
+window.__golfAIReply = (id, text, err) => { const w = aiWait[id]; if (w) { delete aiWait[id]; w(text ? { text } : null); } };
+function nativeAI(prompt, tier) {
+  return new Promise(res => { const id = 'a' + Date.now() + Math.random(); aiWait[id] = res; nativePost('golfAI', { id, prompt, tier });
+    setTimeout(() => { if (aiWait[id]) { delete aiWait[id]; res(null); } }, 45000); });
+}
 async function aiText(prompt, out, fallback, tier) {
+  if (window.__golfNative) {
+    out.innerHTML = '<div class="src">AI coach is thinking…</div>';
+    const r = await nativeAI(prompt, tier);
+    if (r) { out.innerHTML = `<div>${esc(r.text)}</div><div class="src">AI coach</div>`; return r.text; }
+    out.innerHTML = `<div>${esc(fallback)}</div><div class="src">Built-in coach</div>`; return fallback;
+  }
   const s = await Promise.race([sampler(), new Promise(r => setTimeout(() => r(null), 4000))]);
   if (!s) { out.innerHTML = `<div>${esc(fallback)}</div><div class="src">Built-in coach (AI coach works when the page is opened in Claude)</div>`; return fallback; }
   out.innerHTML = '<div class="src">AI coach is thinking…</div>';
@@ -802,9 +960,9 @@ async function aiText(prompt, out, fallback, tier) {
     out.innerHTML = `<div>${esc(r.text)}</div><div class="src">AI coach</div>`; return r.text;
   } catch (e) { out.innerHTML = `<div>${esc(fallback)}</div><div class="src">Built-in coach (AI not available: ${esc(e.code || e.message || '')})</div>`; return fallback; }
 }
-const COACH = 'You are a friendly, expert golf coach inside a golf GPS app. The player is an amateur. Be concrete and short, no preamble, plain text (no markdown symbols). Use metres. Base everything only on the data given.';
+const COACH = 'You are a friendly, expert golf coach inside a golf GPS app. The player is an amateur. Be concrete and short, no preamble, plain text (no markdown symbols). Use metres. Base everything only on the data given.' + (LANG === 'fr' ? ' Answer in French (the player is French-speaking; use French golf terms).' : '');
 $('saveHole').onclick = async () => {
-  const h = holes[idx], e = entry(h); e.saved = true; e.par = h.par; e.si = h.si; e.st = strokesOn(h); if (h.green) e.pinLL = pinLL(h); saveCard(); MEAS = null; renderRound(); renderScore(); renderHistory();
+  const h = holes[idx], e = entry(h); e.saved = true; e.par = h.par; e.si = h.si; e.st = strokesOn(h); if (h.green) e.pinLL = pinLL(h); saveCard(); MEAS = null; renderRound(); renderScore(); renderHistory(); sendWatchCtx();
   const f = holeFacts(h, e), fb = ruleTipsHole(f);
   const prompt = `${COACH}\nCourse: ${C.name}. Player handicap index ${card.hi}, playing handicap ${card.ch ?? 'unknown'}.\nHole just played (JSON): ${JSON.stringify(f)}\nGive 2 or 3 short tips (one line each) on how to play this kind of hole better next time and what to focus on for the next hole. Mention one thing that went well if anything did.`;
   e.tip = await aiText(prompt, $('holeCoach'), fb, 'quick'); e.tipSrc = ''; saveCard();
@@ -1316,11 +1474,53 @@ $('practiceBtn').onclick = () => practicePlan('plan');
 $('expBtn').onclick = exportArchive;
 $('impFile').onchange = ev => ev.target.files[0] && importArchive(ev.target.files[0]);
 $('offBtn').onclick = saveOffline;
+// ---- set a green up by walking onto it (courses whose greens are not in the map data)
+function renderWalk() {
+  const h = holes[idx], show = !h.green || h.green.user;
+  $('walkCard').style.display = show ? '' : 'none'; if (!show) return;
+  $('walkNote').innerHTML = !h.green
+    ? `Hole ${h.n} has no green on the map yet. On the course, stand in the middle of the green with GPS on and tap “I'm on this green”. On the tee box, tap “I'm on this tee”. Saved on this phone.`
+    : `You set this green up. If it is in the wrong place, stand on the green and tap “I'm on this green” again.`;
+}
+function walkFix(kind) {
+  if (!gps) { startGps(); $('walkNote').textContent = 'Waiting for GPS… try again in a few seconds.'; return; }
+  if (gps.acc > 25) { $('walkNote').textContent = `GPS accuracy is ${Math.round(gps.acc)} m. Wait a few seconds in the open and try again.`; return; }
+  const h = holes[idx], f = ((fixes[C.name] = fixes[C.name] || {})[h.n] = fixes[C.name][h.n] || {});
+  if (kind === 'tee') f.tee = gps.ll;
+  else { const Q = proj(gps.ll); f.green = Array.from({ length: 16 }, (_, k) => Q.ll([14 * Math.sin(k * Math.PI / 8), 14 * Math.cos(k * Math.PI / 8)])); f.walked = true; }
+  store.set('fixes', fixes); const n = idx; setRound(round); idx = n; me = null; show();
+  $('walkNote').textContent = kind === 'tee' ? `Tee of hole ${h.n} saved.` : `Green of hole ${h.n} saved. Distances now work on this hole.`;
+}
+$('onGreen').onclick = () => walkFix('green');
+$('onTee').onclick = () => walkFix('tee');
+// ---- share the scorecard
+$('shareRound').onclick = async () => {
+  const c = curCard(), s = roundSummary(c);
+  if (!s.n) { $('roundCoach').textContent = 'Save at least one hole first.'; return; }
+  if (window.__golfNative) { nativePost('golfShareRound', c.id); return; }
+  const text = `${c.course}, ${c.date}\n${s.strokes} (${s.strokes - s.par >= 0 ? '+' : ''}${s.strokes - s.par})${s.pts != null ? ` · ${s.pts} Stableford` : ''}\n` +
+    holes.filter(h => c.holes[h.n] && c.holes[h.n].saved).map(h => `${h.n}: ${c.holes[h.n].strokes}`).join('  ') + '\nGolf Assistant AI';
+  try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); $('roundCoach').textContent = 'Scorecard copied.'; } } catch (e) {}
+};
+// ---- iPhone app (native shell) hooks
+function sendWatchCtx() { nativePost('golfWatchCtx', { handicap: +$('hi').value || 18, clubs: clubTable() }); }
+window.__golfSetHI = v => { $('hi').value = v; $('hi').onchange(); };
+window.__golfSetup = o => { $('hi').value = o.hi; store.set('hi', o.hi);
+  if (o.driver) { const d = defaultCarry(o.hi), f = o.driver / d[0]; store.set('carry', d.map(v => Math.round(v * f / 5) * 5)); }
+  renderClubs(); updateHcp(); show(); sendWatchCtx(); };
+window.__golfDeleteRound = id => { store.set('rounds', store.get('rounds', []).filter(r => r.id !== id)); MEAS = null; renderHistory(); };
+window.__golfWatchCard = c => { if (!c || !c.id) return;   // a round played on the Apple Watch
+  const all = store.get('rounds', []).filter(r => r.id !== c.id && !(c.watchId && r.watchId === c.watchId)); all.push(c); all.sort((a, b) => a.id - b.id);
+  store.set('rounds', all.slice(-500)); MEAS = null; renderHistory(); sendWatchCtx(); };
 $('hi').value = store.get('hi', 18);
 $('course').innerHTML = COURSES.map((c, i) => `<option value="${i}">${c.name}</option>`).join('');
 renderClubs(); loadCourse(0); renderHistory();
 $('photo').textContent = photoOn ? 'Map' : 'Photo';
 startGps(true);   // show the real position straight away (the phone asks for permission once)
+if (window.__golfNative) { $('watchCard').style.display = 'none'; nativePost('golfReady', 1); sendWatchCtx(); }
+else { $('langBtn').style.display = ''; $('langBtn').textContent = LANG === 'fr' ? 'EN' : 'FR';
+  $('langBtn').onclick = () => { store.set('lang', LANG === 'fr' ? 'en' : 'fr'); location.reload(); }; }
+translateTree(document.body);
 </script>
 </body>
 </html>

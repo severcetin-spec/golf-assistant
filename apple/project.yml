@@ -1,6 +1,7 @@
 name: GolfAssistant
 options:
   bundleIdPrefix: com.golfassistant
+  developmentLanguage: en
   deploymentTarget:
     iOS: "17.0"
     watchOS: "10.0"
@@ -36,6 +37,13 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSLocationWhenInUseUsageDescription: Your position on the course gives the distance to the green and finds the hole you are on.
         ITSAppUsesNonExemptEncryption: false
+        CFBundleLocalizations: [en, fr]
+        # Address of the AI coach server (see server/README.md). Empty: the built-in coach rules are used.
+        GolfCoachURL: ""
+    entitlements:
+      path: GolfPhone/GolfPhone.entitlements
+      properties:
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID_PREFIX)
@@ -58,7 +66,16 @@ targets:
         WKCompanionAppBundleIdentifier: $(APP_ID_PREFIX)
         WKRunsIndependentlyOfCompanionApp: true
         NSLocationWhenInUseUsageDescription: Your position on the course gives the distance to the green.
+        NSHealthShareUsageDescription: Shows your heart rate and calories during a round.
+        NSHealthUpdateUsageDescription: Saves each round as a golf workout in Apple Health.
+        WKBackgroundModes: [workout-processing]
         ITSAppUsesNonExemptEncryption: false
+        CFBundleLocalizations: [en, fr]
+    entitlements:
+      path: GolfWatch/GolfWatch.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID_PREFIX).watchkitapp

@@ -456,7 +456,7 @@ function renderScEdit() {
 function loadCourse(i) {
   C = COURSES[i]; P = proj(C.center); applyScorecard(C); renderScEdit();
   $('tee').innerHTML = (C.tee_sets.length ? C.tee_sets : [{ name: 'Default' }])
-    .map((t, k) => `<option value="${k}">${esc(t.name)}${t.slope ? ` (${t.course_rating != null ? `CR ${t.course_rating} / ` : ''}slope ${t.slope})` : ''}</option>`).join('');
+    .map((t, k) => `<option value="${k}">${esc(t.name)}${t.slope ? ` · ${t.course_rating != null ? `${t.course_rating}/` : ''}${t.slope}` : ''}</option>`).join('');
   $('roundopts').innerHTML = C.round_options.map(o => `<button data-o="${o}">${o}</button>`).join('');
   $('roundopts').querySelectorAll('button').forEach(b => b.onclick = () => setRound(b.dataset.o));
   $('dataNote').innerHTML = `${C.name}: ${C.holes.length} holes, ${C.holes.filter(h => h.green).length} with green positions from OpenStreetMap. ` +

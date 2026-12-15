@@ -161,7 +161,11 @@ final class GeoBridge: NSObject, CLLocationManagerDelegate {
     func command(_ cmd: String) {
         if cmd == "start" {
             UIApplication.shared.isIdleTimerDisabled = true   // keep the screen on during a round
-            lm.requestWhenInUseAuthorization(); lm.startUpdatingLocation()
+            // On a fresh install, wait for the welcome screens: the third one explains GPS and asks.
+            // locationManagerDidChangeAuthorization starts updates once the user answers there.
+            if lm.authorizationStatus == .notDetermined {
+                if UserDefaults.standard.bool(forKey: "onboarded") { lm.requestWhenInUseAuthorization() }
+            } else { lm.startUpdatingLocation() }
             if let l = lm.location { send(l) }   // give the page a fix right away
         } else if cmd == "stop" {
             UIApplication.shared.isIdleTimerDisabled = false

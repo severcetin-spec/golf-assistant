@@ -14,6 +14,7 @@ settings:
     SWIFT_VERSION: "5.0"
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: D555D43GRB
+    GOLF_COACH_TOKEN: ""
 targets:
   GolfPhone:
     type: application
@@ -39,8 +40,9 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         CFBundleLocalizations: [en, fr]
         # Address of the AI coach server (see server/README.md). Empty: the built-in coach rules are used.
-        GolfCoachURL: ""
-        GolfCoachToken: ""
+        GolfCoachURL: https://golf-coach.maxmarine.workers.dev
+        # The access code is not kept in git: pass GOLF_COACH_TOKEN=... to xcodebuild (from server/.env on the Mac).
+        GolfCoachToken: $(GOLF_COACH_TOKEN)
     entitlements:
       path: GolfPhone/GolfPhone.entitlements
       properties:

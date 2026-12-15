@@ -4,7 +4,13 @@ A small server that holds the Anthropic API key and answers the app's coach requ
 Claude usage is billed by Anthropic per request (roughly a few cents per round of hole tips plus a round review).
 With `GolfCoachURL` empty in `apple/project.yml`, the app uses its built-in coach rules.
 
-## Ubuntu server (chosen)
+## Live setup (Cloudflare, 15 Dec 2026)
+The coach runs at https://golf-coach.maxmarine.workers.dev (Cloudflare account "maxmarine"). The Anthropic key and the
+access code (APP_TOKEN) are Cloudflare secrets; on the Mac they are also in ~/claude-work/golf-assistant-repo/server/.env (not in git).
+The app gets the URL from `GolfCoachURL` in apple/project.yml; the access code is passed at build time:
+`xcodebuild ... GOLF_COACH_TOKEN=<APP_TOKEN from server/.env>`. Without it the server answers 403 and the app uses its built-in tips.
+
+## Ubuntu server (alternative)
 `server.mjs` (Node 18+, no packages) listens on 127.0.0.1:8787; Caddy in front gives HTTPS with a free certificate.
 
     sudo apt-get install -y nodejs caddy           # Ubuntu 24.04 has Node 18; caddy may need its apt repo (caddyserver.com/docs/install)
